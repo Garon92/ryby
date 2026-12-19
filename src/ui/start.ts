@@ -112,7 +112,7 @@ export function openStart(save: Save, onChoice: (c: StartChoice) => void): { ref
     howTo: HOW_TO,
     keys: KEYS,
     showHowTo: !save.prefs.seenHelp,
-    // se jménem hráče přátelský pozdrav („Dobré ráno, Adámku!“), jinak rybářská nálada
+    // se jménem hráče přátelský pozdrav („Dobré ráno, Jeníčku!“), jinak rybářská nálada
     subtitle: player ? `${greeting(player)} Jdeme na ryby?` : 'Rybařit! Kam to dnes bude?',
   });
   // titulek „Jak hrát“ doplní kit sám (hra)
