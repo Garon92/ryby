@@ -569,7 +569,7 @@ async function pause(): Promise<void> {
   }
   if (choice === 'restart') return startSession();
   if (choice === 'quit') return endSession(true);
-  // „Menu“ = kit odchází do /menu/ sám
+  // „Menu“ = kit odchází na garon.cz/deti/ sám
   if (choice === 'menu') return;
   setState('play');
   engine.setPaused(false);
