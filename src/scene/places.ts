@@ -163,7 +163,7 @@ export const PLACES: Record<LocationId, PlaceLook> = {
       if (k.season !== 'zima') k.put({ s: 'iris', x: k.x(0.24, -10.2), y: -0.35, z: -10.2, h: 1.55, sway: 0.1, bare: true });
       k.pads(wide ? 0.42 : 0.35, -6.4, k.n(9), k.n(3)).pads(-0.12, -8.4, k.n(6), k.n(2), 0.2);
       if (k.season === 'zima') {
-        k.on(3, 'snowman', wide ? 0.22 : 0.14, 1.75).on(3, 'sled', wide ? 0.31 : 0.36, 0.62);
+        k.on(3, 'snowman', wide ? 0.47 : 0.3, 1.75).on(3, 'sled', wide ? 0.31 : 0.36, 0.62);
         k.ice(0.5, -8.6, k.n(5), 0.4).ice(-0.2, -7.4, k.n(3), 0.24).ice(0.72, -5.4, k.n(3), 0.16);
       }
       // near the glass, on the right bank

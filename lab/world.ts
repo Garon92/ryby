@@ -58,23 +58,25 @@ canvas.addEventListener('pointerdown', (e) => {
   const r = game.rigs[0]!;
   const p = world.under(e.clientX / stage.width, e.clientY / stage.height);
   down = true;
-  if (r.state === 'idle') world.aiming = { rig: 0, x: p.x, y: p.y, far: false, deep: r.bait.way !== 'hladina' };
+  if (r.state === 'idle') world.aiming[0] = { x: p.x, y: p.y, far: false, deep: r.bait.way !== 'hladina' };
   else game.press(0);
 });
 canvas.addEventListener('pointermove', (e) => {
   world.view.lookX = (e.clientX / stage.width) * 2 - 1;
-  if (!world.aiming) return;
+  const aim = world.aiming[0];
+  if (!aim) return;
   const p = world.under(e.clientX / stage.width, e.clientY / stage.height);
   const [a, b] = game.limits(0);
-  world.aiming.x = Math.max(a, Math.min(b, p.x));
-  world.aiming.y = p.y;
+  aim.x = Math.max(a, Math.min(b, p.x));
+  aim.y = p.y;
 });
 window.addEventListener('pointerup', () => {
   if (!down) return;
   down = false;
-  if (world.aiming) {
-    game.cast(0, world.aiming.x, world.aiming.y);
-    world.aiming = null;
+  const aim = world.aiming[0];
+  if (aim) {
+    game.cast(0, aim.x, aim.y);
+    world.aiming[0] = null;
   } else game.release(0);
 });
 window.addEventListener('keydown', (e) => {

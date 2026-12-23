@@ -631,6 +631,7 @@ class Vodnik implements Being {
   private m: THREE.Mesh;
   private puff = 0;
   private off = 0;
+  private nod = 0;
 
   constructor(private g: Ground, public x: number, public z: number) {
     this.m = single('vodnik', 2 / 320, [124, 312], z, 1);
@@ -641,8 +642,12 @@ class Vodnik implements Being {
 
   poke(): void {
     if (this.off) return;
-    this.off = 0.01;
+    this.nod = 1;
     this.g.hear('vodnik', this.x, 0.8);
+  }
+
+  leave(): void {
+    this.off ||= 0.01;
   }
 
   update(dt: number, t: number): void {
@@ -659,7 +664,11 @@ class Vodnik implements Being {
       this.m.position.y = -k * k * 1.5 + (this.off < 1.1 ? Math.abs(Math.sin(this.off * 8)) * 0.08 : 0);
       if (k > 0.2 && Math.random() < dt * 9) this.g.specks.ring(this.x, this.z, 0.9);
       if (k > 1.5) this.gone = true;
-    } else this.m.rotation.z = Math.sin(t * 0.7) * 0.015;
+    } else {
+      this.nod = Math.max(0, this.nod - dt * 0.9);
+      this.m.position.y = Math.abs(Math.sin(this.nod * 9)) * 0.1 * this.nod;
+      this.m.rotation.z = Math.sin(t * 0.7) * 0.015;
+    }
     this.y = this.m.position.y + 0.8;
   }
 }
@@ -669,6 +678,7 @@ export class Life {
   readonly group = new THREE.Group();
   private ducks: Duck[] = [];
   private flies: Dragonfly[] = [];
+  private vodnik: Vodnik | null = null;
   private rng = new Rng();
   private timers = { fly: 0, leaf: 0, mote: 0, bubble: 2, rain: 0 };
 
@@ -721,7 +731,12 @@ export class Life {
     }
     if (place !== 'prehrada') add(new Crayfish(g, rng, far(-0.9, 0.2), -0.9));
     add(new Shoal(g, rng, upright ? 8 : 12, -3.4));
-    if (o.vodnik) add(new Vodnik(g, far(-7.4, 0.62), -7.4));
+    if (o.vodnik) add((this.vodnik = new Vodnik(g, far(-7.4, 0.62), -7.4)));
+  }
+
+  /** he takes off his hat and goes home */
+  goodbye(): void {
+    this.vodnik?.leave();
   }
 
   /** where a dragonfly may sit down */

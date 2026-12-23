@@ -127,7 +127,11 @@ export interface FishingOptions {
   clean?: boolean;
   /** things already found, the rest comes first */
   junk?: readonly string[];
+  /** the first lesson: the fish waits for the strike and the line holds whatever happens */
+  lesson?: boolean;
 }
+
+const LESSON = { ...LEVELS.lehka, auto: false, window: 9, slip: 1e9 };
 
 export const JUNK = ['bota', 'konvice', 'budik', 'lahev', 'klic', 'kolo', 'housle', 'truhla'];
 export const HOOK_Z = -0.9;
@@ -144,6 +148,8 @@ export class Fishing {
   /** groundbait: place and seconds left */
   food: { x: number; left: number } | null = null;
   feeds = 3;
+  /** a wish of the golden fish: everything bites better */
+  luck = 1;
   private spawnIn = 0;
 
   constructor(readonly o: FishingOptions) {
@@ -156,8 +162,37 @@ export class Fishing {
     while (this.fish.length < n) this.spawn(true);
   }
 
+  private get rules(): (typeof LEVELS)[Level] {
+    return this.o.lesson ? LESSON : LEVELS[this.o.level];
+  }
+
   get crowd(): number {
-    return this.o.crowd ?? Math.round(clamp(this.o.pool.half * 1.15, 6, 11));
+    return (this.o.crowd ?? Math.round(clamp(this.o.pool.half * 1.15, 6, 11))) + (this.luck > 1 ? 3 : 0);
+  }
+
+  /** The window changed its shape: everything keeps its place in the new water. */
+  refit(pool: Pool): void {
+    const k = pool.half / this.o.pool.half;
+    const d = pool.depth / this.o.pool.depth;
+    this.o.pool = pool;
+    this.room = null;
+    const put = (x: number, y: number): [number, number] => {
+      const nx = x * k;
+      return [nx, y > 0 ? y : Math.max(pool.bed(clamp(nx, -pool.half, pool.half)) + 0.12, y * d)];
+    };
+    for (const f of this.fish) {
+      [f.x, f.y] = put(f.x, f.y);
+      [f.tx, f.ty] = put(f.tx, f.ty);
+    }
+    if (this.food) this.food.x *= k;
+    for (const r of this.rigs) {
+      [r.fx, r.fy] = put(r.fx, r.fy);
+      [r.hx, r.hy] = put(r.hx, r.hy);
+      r.from = put(...r.from);
+      r.to = put(...r.to);
+      r.depth = put(r.hx / k, r.depth)[1];
+      if (r.fish) [r.fish.x, r.fish.y] = [r.hx, r.hy];
+    }
   }
 
   // ---------------------------------------------------------------- fish come and go
@@ -377,7 +412,7 @@ export class Fishing {
     f.x = r.hx;
     f.y = r.hy;
     f.z = HOOK_Z;
-    r.force = strength(f.sp, f.cm) * LEVELS[this.o.level].pull;
+    r.force = strength(f.sp, f.cm) * this.rules.pull;
     r.stamina = 1;
     r.mode = 'run';
     r.modeT = 0.5 + Math.min(1.3, r.force * 0.6);
@@ -411,8 +446,8 @@ export class Fishing {
   }
 
   private stepRig(r: Rig, dt: number): void {
-    const { pool, rng, level, env } = this.o;
-    const L = LEVELS[level];
+    const { pool, rng, env } = this.o;
+    const L = this.rules;
     r.t += dt;
     if (r.state === 'fly') {
       const k = Math.min(1, r.t / r.fly);
@@ -541,8 +576,8 @@ export class Fishing {
   }
 
   private stepFight(r: Rig, dt: number): void {
-    const { pool, rng, level } = this.o;
-    const L = LEVELS[level];
+    const { pool, rng } = this.o;
+    const L = this.rules;
     r.fight += dt;
     const f = r.fish;
     const [gx, gy] = this.goal(r);
@@ -634,13 +669,13 @@ export class Fishing {
         return;
       }
     } else r.over = Math.max(0, r.over - dt * 1.5);
-    if (f && !tired && r.tension < 0.12) {
-      if ((r.slack += dt) > L.slip) {
-        this.events.push({ k: 'slip', rig: r.i, fish: f });
-        this.lose(r);
-        return;
-      }
-    } else r.slack = 0;
+    // a line that hangs loose lets the hook fall out; the runs in between do not help
+    if (r.hold) r.slack = 0;
+    else if (f && r.tension < 0.13 && (r.slack += dt) > L.slip) {
+      this.events.push({ k: 'slip', rig: r.i, fish: f });
+      this.lose(r);
+      return;
+    }
     // out of the water
     if (Math.abs(r.hx - gx) < 0.55 && r.hy > -1.5 && r.mode !== 'air' && (tired || r.stamina < 0.35 || r.force < 0.7) && r.hold) {
       r.state = 'land';
@@ -811,7 +846,7 @@ export class Fishing {
         best = r;
       }
     }
-    if (best && rng.chance(clamp(top * (best.bait.way === 'privlac' ? 0.7 : 0.36), 0, 0.88))) {
+    if (best && rng.chance(clamp(top * this.luck * (best.bait.way === 'privlac' ? 0.7 : 0.36), 0, 0.88))) {
       f.state = 'come';
       f.rig = best.i;
       f.t = 0;

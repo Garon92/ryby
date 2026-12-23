@@ -32,7 +32,7 @@ const TASTE: Record<Diet, Record<BaitId, number>> = {
 
 const OWN: Record<string, Partial<Record<BaitId, number>>> = {
   jelec_tloust: { rohlik: 2.2, muska: 1.4, trpytka: 0.6 },
-  jelec_proudnik: { muska: 1.8 },
+  jelec_proudnik: { muska: 2, kukurice: 1.3 },
   ouklej_obecna: { muska: 1.6, rohlik: 1.2 },
   slunka_obecna_stribrita: { muska: 1.4, rohlik: 1 },
   ostrucha_krivocara: { muska: 1.7, trpytka: 0.8 },

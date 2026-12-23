@@ -69,22 +69,46 @@ export function sheetTexture(s: Sheet): THREE.Texture {
   return t;
 }
 
+interface PictureOptions {
+  className?: string;
+  flip?: boolean;
+}
+
+/** Several pictures as one element; each has its place in pixels of the sheet, empty edges are cut off. */
+export function collage(parts: { name: string; x: number; y: number }[], h: number, o: PictureOptions = {}): HTMLCanvasElement {
+  const all = parts.map((p) => ({ c: cutOf(p.name), x: p.x, y: p.y }));
+  return draw(
+    all.map((p) => ({ c: p.c, x: p.x + p.c.ox, y: p.y + p.c.oy })),
+    [Math.min(...all.map((p) => p.x + p.c.ox)), Math.min(...all.map((p) => p.y + p.c.oy)), Math.max(...all.map((p) => p.x + p.c.ox + p.c.w)), Math.max(...all.map((p) => p.y + p.c.oy + p.c.h))],
+    h,
+    o,
+  );
+}
+
 /** Picture as an element for buttons and pages; `h` CSS pixels high. */
-export function picture(name: string, h: number, o: { className?: string; flip?: boolean } = {}): HTMLCanvasElement {
+export function picture(name: string, h: number, o: PictureOptions = {}): HTMLCanvasElement {
   const c = cutOf(name);
+  return draw([{ c, x: c.ox, y: c.oy }], [0, 0, c.W, c.H], h, o);
+}
+
+function draw(parts: { c: Cut; x: number; y: number }[], [x0, y0, x1, y1]: [number, number, number, number], h: number, o: PictureOptions): HTMLCanvasElement {
   const el = document.createElement('canvas');
-  const k = h / c.H;
+  const [W, H] = [x1 - x0, y1 - y0];
+  const k = h / H;
   const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
-  el.width = Math.max(1, Math.round(c.W * k * dpr));
+  el.width = Math.max(1, Math.round(W * k * dpr));
   el.height = Math.max(1, Math.round(h * dpr));
-  el.style.width = `${c.W * k}px`;
+  el.style.width = `${W * k}px`;
   el.style.height = `${h}px`;
   el.className = `pic ${o.className ?? ''}`.trim();
   el.setAttribute('aria-hidden', 'true');
   const g = el.getContext('2d')!;
   g.imageSmoothingQuality = 'high';
-  g.scale((el.width / c.W) * (o.flip ? -1 : 1), el.height / c.H);
-  if (o.flip) g.translate(-c.W, 0);
-  void loadSheet(c.sheet).then(() => g.drawImage(images.get(c.sheet)!, c.x, c.y, c.w, c.h, c.ox, c.oy, c.w, c.h));
+  g.scale((el.width / W) * (o.flip ? -1 : 1), el.height / H);
+  g.translate(o.flip ? -x1 : -x0, -y0);
+  void Promise.all([...new Set(parts.map((p) => p.c.sheet))].map(loadSheet)).then(
+    () => parts.forEach(({ c, x, y }) => g.drawImage(images.get(c.sheet)!, c.x, c.y, c.w, c.h, x, y, c.w, c.h)),
+    () => undefined,
+  );
   return el;
 }

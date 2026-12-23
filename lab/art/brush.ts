@@ -156,7 +156,13 @@ export class Art {
     if (close) c.closePath();
   }
 
-  private layer(p: P[] | null, color: string, o: WashOptions, op: GlobalCompositeOperation): void {
+  /** paint poured into any shape drawn by hand (letters) */
+  pour(draw: (m: CanvasRenderingContext2D) => void, color: string, o: WashOptions = {}, op: GlobalCompositeOperation = 'source-over'): this {
+    this.layer(null, color, o, op, draw);
+    return this;
+  }
+
+  private layer(p: P[] | null, color: string, o: WashOptions, op: GlobalCompositeOperation, draw?: (m: CanvasRenderingContext2D) => void): void {
     let x0 = 0;
     let y0 = 0;
     let x1 = this.w;
@@ -182,7 +188,8 @@ export class Art {
     m.setTransform(S, 0, 0, S, -x0 * S, -y0 * S);
     m.fillStyle = '#000';
     if (o.soft) m.filter = `blur(${o.soft * S}px)`;
-    if (p) {
+    if (draw) draw(m);
+    else if (p) {
       const rough = o.rough ?? 0.7;
       m.beginPath();
       p.forEach((q, i) => {

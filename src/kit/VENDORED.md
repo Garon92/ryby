@@ -1,6 +1,6 @@
 # g92 kit (vendored copy)
 
-synced from g92-kit/kit (repo garon) @ bd0e22d — kit v0.9.0 — 2026-12-23 11:37
+synced from g92-kit/kit (repo garon) @ bd0e22d (+ uncommitted changes) — kit v0.9.0 — 2026-12-23 12:40
 
 **Do not edit here.** Change `g92-kit/kit/` in the garon repo (~/AI/Garon) and re-run
 `bash ~/AI/Garon/g92-kit/kit/sync.sh <app>`. Docs and tests: ~/AI/Garon/g92-kit (`npm test`).

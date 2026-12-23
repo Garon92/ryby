@@ -271,8 +271,8 @@ export class GameUi {
 
   // ---------------------------------------------------------------- toasts
 
-  toast(o: { text: string; sub?: string; icon?: string; ms?: number; className?: string }): void {
-    const el = h('div', { class: `gk-toast ${o.className ?? ''}` }, o.icon ? h('span', { class: 'gk-toast__icon', html: o.icon }) : null, h('span', { class: 'gk-toast__text' }, h('b', null, o.text), o.sub ? h('small', null, o.sub) : null));
+  toast(o: { text: string; sub?: string; icon?: string | Node; ms?: number; className?: string }): void {
+    const el = h('div', { class: `gk-toast ${o.className ?? ''}` }, typeof o.icon === 'string' ? h('span', { class: 'gk-toast__icon', html: o.icon }) : o.icon ? h('span', { class: 'gk-toast__icon' }, o.icon) : null, h('span', { class: 'gk-toast__text' }, h('b', null, o.text), o.sub ? h('small', null, o.sub) : null));
     this.toasts.append(el);
     void el.offsetWidth;
     el.classList.add('is-on');

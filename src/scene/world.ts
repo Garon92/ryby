@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { LocationId } from '../data/species';
 import type { Bait, FloatId, Rod } from '../data/tackle';
-import type { Ev, Fish, Fishing, Pool, Rig } from '../game/fishing';
+import type { Ev, Fish, Pool, Rig } from '../game/fishing';
 import { isNight, lengthOf } from '../game/rules';
 import { discard } from '../kit/game/three/stage';
 import { Bed, bedAt, type BedShape } from './bed';
@@ -36,6 +36,24 @@ export interface Scenery {
   cat: boolean;
   xmas?: boolean;
   vodnik?: boolean;
+  /** more sky on an upright screen */
+  airy?: boolean;
+}
+
+/** where a player is pointing */
+export interface Pointing {
+  x: number;
+  y: number;
+  /** out of reach of the rod */
+  far: boolean;
+  /** the hook goes under, not on the surface */
+  deep: boolean;
+}
+
+/** what the picture needs from the simulation; the aquarium has fish and no rods */
+export interface Living {
+  readonly fish: readonly Fish[];
+  readonly rigs: readonly Rig[];
 }
 
 /** a fish as it is drawn */
@@ -101,11 +119,11 @@ export class World {
   scenery!: Scenery;
   shape!: BedShape;
   life!: Life;
-  game: Fishing | null = null;
+  game: Living | null = null;
   /** species that already have colours */
   known: ReadonlySet<string> = new Set();
-  /** where the player is pointing */
-  aiming: { rig: number; x: number; y: number; far: boolean; deep: boolean } | null = null;
+  /** where the players are pointing */
+  readonly aiming: [Pointing | null, Pointing | null] = [null, null];
   calm = false;
   onNoise: (n: Noise, x: number, y: number) => void = () => {};
   readonly seats: Seat[] = [];
@@ -144,6 +162,7 @@ export class World {
   }
 
   open(s: Scenery): void {
+    this.view.sky(s.airy ?? false);
     this.scenery = s;
     this.rebuild();
   }
@@ -305,10 +324,10 @@ export class World {
   pool(): Pool {
     const f = this.view.frame;
     const k = (this.view.dist - LINE_Z) / this.view.dist;
-    const s = this.seats[0]!;
+    const s = this.seats[0];
     return {
-      half: (f.w / 2) * k, depth: f.depth, flow: PLACES[this.scenery.place].flow, bed: (x) => bedAt(this.shape, x, LINE_Z), shore: Math.max(...this.seats.map((q) => q.stand.shore)) + f.w / 2,
-      tip: [s.stand.seatX + f.w / 2 + 2.2, s.stand.seatY + 1.9],
+      half: (f.w / 2) * k, depth: f.depth, flow: PLACES[this.scenery.place].flow, bed: (x) => bedAt(this.shape, x, LINE_Z), shore: s ? Math.max(...this.seats.map((q) => q.stand.shore)) + f.w / 2 : 0,
+      tip: s ? [s.stand.seatX + f.w / 2 + 2.2, s.stand.seatY + 1.9] : [0, 2],
     };
   }
 
@@ -415,11 +434,11 @@ export class World {
     }
   }
 
-  private crumbs(i: number, x: number): void {
+  /** a handful of food thrown on the water; without an angler it falls from above */
+  crumbs(i: number, x: number, amount = 26): void {
     const seat = this.seats[i];
-    if (!seat) return;
-    const h = seat.angler.hand;
-    for (let n = 0; n < 26; n++) {
+    const h = seat ? seat.angler.hand : { x: x + 0.4, y: 1.6 };
+    for (let n = 0; n < amount; n++) {
       const tx = x + (Math.random() - 0.5) * 1.7;
       const time = 0.75 + Math.random() * 0.2;
       const g = -8;
@@ -599,7 +618,7 @@ export class World {
     s.cast += dt;
     s.joy = Math.max(0, s.joy - dt);
     s.shock = Math.max(0, s.shock - dt);
-    const aim = this.aiming && this.aiming.rig === i ? this.aiming : null;
+    const aim = this.aiming[i as 0 | 1] ?? null;
     const side = s.person.side;
     const at = r ? { x: r.fx, y: r.fy } : { x: angler.tip.x, y: 0 };
     p.pull = 0;
@@ -794,7 +813,7 @@ export class World {
     this.falling.length = 0;
     for (const s of this.seats) if (s.hung) this.drop(s, true);
     this.game = null;
-    this.aiming = null;
+    this.aiming[0] = this.aiming[1] = null;
   }
 }
 

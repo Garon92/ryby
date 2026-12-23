@@ -1,22 +1,30 @@
 <!doctype html>
-<html lang="cs" class="g92-game">
+<html lang="cs">
   <head>
     <meta charset="UTF-8" />
     <script vite-ignore src="/prenos.js"></script>
     <link rel="canonical" href="https://garon.cz/ryby/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0ea5e9" />
-    <meta name="description" content="Rybářská hra pro děti: nahoď prut, chytej české ryby v rybníce, řece, potoce i na přehradě a sbírej je do alba." />
-    <link rel="icon" href="/ryby/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/ryby/apple-touch-icon.png" />
-    <title>Ryby – Rybaření u nás doma</title>
+    <title>Ryby – Dědův rybářský deník</title>
+    <meta name="description" content="Dědovi spadl do vody rybářský deník a obrázky se rozpily. Nahoď prut na rybníku, řece, potoce i přehradě a vrať do něj všech 59 českých ryb." />
+    <meta name="theme-color" content="#23483c" />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
+    <style>
+      /* clean paper with the name is the first thing to see, before any script arrives */
+      html, body { margin: 0; height: 100%; background: #f3ead6; overflow: hidden; }
+      .boot { position: fixed; inset: 0; z-index: 25; display: grid; place-content: center; justify-items: center; gap: 14px; pointer-events: none; transition: opacity 0.5s; }
+      .boot img { display: block; width: min(74vw, 440px); height: auto; }
+      .boot.is-gone { opacity: 0; }
+      noscript { position: fixed; z-index: 30; left: 0; right: 0; bottom: 12vh; text-align: center; color: #2f2a24; font: 600 18px/1.4 Georgia, serif; }
+    </style>
   </head>
-  <body class="g92-app ryby">
-    <g92-appbar app="ryby" fullscreen help keys></g92-appbar>
-    <main id="stage" class="stage is-attract">
-      <canvas id="scene" class="g92-no-touch-scroll" aria-label="Rybník s rybami – ťukni do vody a nahoď prut"></canvas>
+  <body>
+    <main id="app" class="gk">
+      <canvas class="gk-stage" aria-label="Voda s rybami"></canvas>
+      <div class="boot" aria-label="Načítá se"><img src="%BASE_URL%logo.webp" width="1130" height="506" alt="Ryby" /></div>
     </main>
-    <noscript>Hra potřebuje zapnutý JavaScript.</noscript>
+    <noscript>Ryby potřebují zapnutý JavaScript.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

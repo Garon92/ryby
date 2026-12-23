@@ -18,8 +18,11 @@ export interface Frame {
   upright: boolean;
 }
 
-/** How much of the world fits: never smaller than a finger needs, never so wide that fish become dots. */
-export function frameFor(width: number, height: number): Frame {
+/**
+ * How much of the world fits: never smaller than a finger needs, never so wide that fish become dots.
+ * With `airy` an upright picture gets a big sky, so the name of the game has where to hang.
+ */
+export function frameFor(width: number, height: number, airy = false): Frame {
   const aspect = width / Math.max(1, height);
   const upright = aspect < 0.92;
   let h: number;
@@ -27,7 +30,7 @@ export function frameFor(width: number, height: number): Frame {
   else h = height < 480 ? 8.9 : 10.4;
   if (aspect > 2.35) h = Math.max(h, 0);
   const w = h * aspect;
-  const top = upright ? h * 0.285 : h * 0.33;
+  const top = upright ? h * (airy ? 0.42 : 0.285) : h * 0.33;
   const soil = upright ? 1.15 : h < 9.5 ? 0.55 : 0.8;
   return { w, h, top, bottom: top - h, depth: h - top - soil, soil, upright };
 }
@@ -51,11 +54,23 @@ export class View {
     this.camera.matrixAutoUpdate = true;
   }
 
+  /** see frameFor() */
+  airy = false;
+  private size: [number, number] = [16, 9];
+
   resize(width: number, height: number): Frame {
-    this.frame = frameFor(width, height);
+    this.size = [width, height];
+    this.frame = frameFor(width, height, this.airy);
     this.dist = Math.max(14, this.frame.h * 1.55);
     this.apply();
     return this.frame;
+  }
+
+  /** Big sky or the usual one; takes effect when the world is opened next. */
+  sky(airy: boolean): void {
+    if (airy === this.airy) return;
+    this.airy = airy;
+    this.resize(...this.size);
   }
 
   /** Lean closer to a place on the glass; k = 1 is the whole picture. */

@@ -68,14 +68,15 @@ export const HATS: Hat[] = [
   { id: 'zabak', name: 'Žabák', price: 40, text: 'Kvá.' },
   { id: 'kapitan', name: 'Kapitánská', price: 60, text: 'Pro velitele loďky.' },
   { id: 'vodnik', name: 'Vodníkův klobouk', price: 0, text: 'Pořád z něj kape.', gift: 'Dostaneš ho v noci od někoho, kdo sedí na pařezu.' },
-  { id: 'santa', name: 'Mikulášská', price: 0, text: 'Na štědrovečerní rybaření.', gift: 'Pusť o Vánocích kapra zpátky do vody.' },
+  { id: 'santa', name: 'Vánoční čepice', price: 0, text: 'Na štědrovečerní rybaření.', gift: 'Pusť o Vánocích kapra zpátky do vody.' },
 ];
 
-export const PEOPLE: { id: WhoId; name: string }[] = [
-  { id: 'kluk', name: 'Vojta' },
-  { id: 'holka', name: 'Anička' },
-  { id: 'deda', name: 'Děda' },
-  { id: 'babicka', name: 'Babička' },
+/** `hat` = what they wear when they come along */
+export const PEOPLE: { id: WhoId; name: string; hat: HatId }[] = [
+  { id: 'kluk', name: 'Vojta', hat: 'slamak' },
+  { id: 'holka', name: 'Anička', hat: 'ksiltovka' },
+  { id: 'deda', name: 'Děda', hat: 'klobouk' },
+  { id: 'babicka', name: 'Babička', hat: 'slamak' },
 ];
 
 const by = <T extends { id: string }>(l: T[]) => new Map(l.map((i) => [i.id, i]));
