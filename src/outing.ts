@@ -263,7 +263,8 @@ export class Outing {
     }
     if (this.timed) return;
     if (r.state === 'idle') {
-      this.idle += dt;
+      // one message at a time
+      if (!app.ui.toasting) this.idle += dt;
       if (this.idle > 1.5 && this.idle < 2) this.advise('hloubka', 'Čím níž do vody ťukneš, tím hlouběji bude návnada viset.', 6, 1);
       if (this.idle > 22 && !app.hud.hinting) app.hud.hint(this.hands === 'keys' ? 'Šipkami namiř, <kbd>mezerníkem</kbd> nahoď.' : 'Ťukni do vody a nahoď.', 6);
     } else this.idle = 0;

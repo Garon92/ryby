@@ -239,7 +239,8 @@ export const PLACES: Record<LocationId, PlaceLook> = {
       if (k.season === 'zima') k.on(3, 'sled', wide ? 0.44 : 0.6, 0.6);
       k.weeds(['ribbon2'], 0.16, -5.2, k.n(4), 1.5, 0.1).weeds(['elodea'], -0.3, -6, k.n(3), 1.2, 0.08);
       k.deep('log', wide ? 0.4 : 0.36, -4.6, 1.2, { lean: 0.1 });
-      k.put({ s: 'fern', x: k.x(0.93, -1.4), y: 0.42, z: -1.4, h: 0.95, tint: 'leaf', sway: 0.06 });
+      // a fern behind the mossy stone at the edge
+      k.put({ s: 'fern', x: k.x(0.86, -8.7), y: 0.35, z: -8.7, h: 1.35, tint: 'leaf', sway: 0.06 });
     },
   },
   prehrada: {
