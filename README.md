@@ -1,84 +1,73 @@
-# 🎣 Ryby – rybářská hra s českými rybami
+# Ryby – dědův rybářský deník
 
-Dětská rybářská hra, ve které se chytá **59 druhů ryb žijících v Česku**. Nahodíš prut, počkáš na záběr,
-zasekneš a zdoláš rybu – a každý nový druh se uloží do **alba**, které funguje jako malá encyklopedie
-(fotka, české i latinské jméno, velikost, potrava, kde žije, zajímavosti pro děti, předčítání česky).
+Dědovi spadl do vody rybářský deník a všechny obrázky se rozpily. Každá ryba, kterou chytíš, se do něj vrátí
+i s barvami. Čtyři české vody, **59 druhů ryb**, jeden prut a kocour Mourek.
 
-**Hraj:** https://garon92.github.io/ryby/ (instalovatelné jako aplikace, funguje i offline)
+**Hraj:** https://garon.cz/ryby/ (jde nainstalovat jako aplikace a pak běží i bez internetu)
 
 ## Co ve hře je
 
-- **Čtyři místa** s vlastní krajinou a rybami podle skutečného výskytu: 🪷 rybník, 🌉 řeka, 🌲 potok, ⛵ přehrada.
-  Další místa se odemykají rybářskými úrovněmi (rodiče je mohou v nastavení odemknout hned).
-- **Skutečné rybaření:** hod obloukem, splávek, okusování, záběr, zaseknutí, zdolávání s ukazatelem napětí
-  vlasce (když je ručička v červeném, je třeba povolit), vylovení.
-- **Denní doba:** ráno, den, večer a noc s měsícem, hvězdami, světluškami a lucernou. V noci berou sumci,
-  úhoři, candáti a mníci. Občas **prší** – pak ryby berou lépe.
-- **Trofeje** (20 úspěchů: sběratel, pán rybníka, obr přes metr, noční rybář…), **ryba dne** na úvodní
-  obrazovce, hvězdy výpravy rozsvěcované už během hry.
-- **Návnady:** žížala, kukuřice, třpytka, muška – každá láká jiné ryby (podle toho, co ryba opravdu jí).
-- **Tři obtížnosti** jako v ostatních hrách: 🐢 Lehká (Mrňous – ryba se zasekne sama, vlasec nepraskne),
-  🐇 Normální (Rybář), 🔥 Těžká (Mistr).
-- **Režimy:** ⏱️ Výprava na 3 minuty (body, hvězdy, rekordy pro každé místo a obtížnost) a ♾️ Volné chytání.
-- **Autopilot** pro nejmenší – rybář chytá sám, ryby se ukládají do alba (bez mincí a bodů).
-- **Odměny:** mince za úlovky, mise (3 najednou, po splnění hned další), denní odměna se sérií 7 dní,
-  zlaté bubliny, série úlovků, perfektní hod, duhové a trofejní ryby, úrovně.
-- **Obchod:** pruty, splávky, návnady a klobouky pro rybáře.
-- **Chráněné ryby** se vyfotí do alba a pustí zpět do vody (hra to dítěti vysvětlí).
-- Ovládání **myší, dotykem i klávesnicí** (mezerník = nahodit / zaseknout / držet = navíjet, šipky = mířit,
-  B = návnada, Esc/P = pauza, M = zvuk, F = celá obrazovka, ? = nápověda), auto-pauza při přepnutí záložky
-  i při otevřeném dialogu, světlý i tmavý vzhled.
-- **Předčítání** názvů ryb je rodinné nastavení kitu (⚙ → Předčítání; zvuk v liště řídí jen efekty a hudbu);
-  tlačítko „Poslechnout“ mluví vždy.
-- **„Menu“ v liště během výpravy** hru pozastaví a zeptá se „Odejít do menu?“ (výchozí je Zůstat).
+- **Čtyři vody** s vlastní krajinou, hudbou a rybami podle skutečného výskytu: rybník, řeka s mlýnem, horský potok
+  a přehrada se zatopenou vesnicí. Další se otevírají podle toho, kolik druhů už v deníku je.
+- **Opravdové chytání:** nahodit do hloubky, počkat, nenechat se napálit okusováním, zaseknout a zdolat rybu
+  podle ručičky napětí. Každý druh má jiné zuby, jinou sílu a jinou chuť.
+- **Pět návnad a tři způsoby lovu:** splávek (žížala, kukuřice), hladina (rohlík, muška) a přívlač (třpytka).
+  Pozor na kachny, rohlík mají taky rády.
+- **Den, noc, počasí a roční doby.** Úhoři a mníci berou v noci, v zimě mrzne u břehů, v dešti to víc bere.
+  Roční doba se řídí kalendářem, v nastavení se dá změnit.
+- **Deník** s listem pro každou rybu: obrázek, délka na pravítku a vedle Mourka, zajímavosti, dědova poznámka
+  a předčítání nahlas. Chráněné ryby jsou označené a stejně jako všechny ostatní se pouštějí zpátky.
+- **Rybářské závody** na každé vodě ve třech stupních a **souboj dvou** na jedné obrazovce.
+- **Akvárium**, kde plavou všechny ulovené ryby, **kůlna** s pruty, návnadami, splávky a čepicemi, úkoly od dědy,
+  poklady ze dna a pár tajemství, na která si každý musí přijít sám.
+
+## Ovládání
+
+| | Myš a klávesnice | Dotyk |
+|---|---|---|
+| Nahodit | klik do vody, nebo šipky a mezerník | ťuknutí do vody, čím níž, tím hlouběji |
+| Zaseknout | klik, mezerník | ťuknutí |
+| Navíjet | držet tlačítko, mezerník | držet prst |
+| Návnada, krmení | `1` až `5`, `K` | tlačítka vpravo dole |
+| Pauza, zvuk | `P` nebo `Esc`, `M` | tlačítko vlevo nahoře |
+
+Hrát se dá i s ovladačem. Ve dvou má každý svou polovinu vody: na klávesnici levý hráč `W A S D` a mezerník,
+pravý šipky a `Enter`.
 
 ## Vývoj
 
 ```bash
 npm install
 npm run dev        # http://localhost:5175/ryby/
-npm test           # Vitest – logika hry (záběry, zdolávání, bodování, mise, ukládání…)
+npm test           # logika hry, data, závody, zvuk a hudba
 npm run typecheck
-npm run build      # → dist/ (PWA)
-npm run preview
+npm run build      # dist/ včetně service workeru
 ```
 
-Stack: Vite + TypeScript (strict) bez frameworku, Canvas 2D (ostré na retině), vite-plugin-pwa,
-sdílený design systém **g92 kit** v `src/kit/` (needitovat – synchronizuje se z repa `menu`).
+Vite a TypeScript bez frameworku, scéna v three.js (WebGL 2), vzhled a společné věci ze sdíleného kitu v `src/kit/`.
+Ten se tady needituje: mění se v `g92-kit` v repu `garon` a kopíruje skriptem `g92-kit/kit/sync.sh`.
 
 ```
 src/
-  data/        species.ts (59 druhů, opravená data), locations.ts, shop.ts, fish-images.json
-  game/        engine.ts (stavový automat rybaření), fish.ts, fisher.ts, scene/ (krajina, voda, dno),
-               audio.ts (WebAudio), speech.ts (český hlas), logic/ (čistá testovaná logika), rewards.ts
-  store/       save.ts (verzovaný postup + migrace starých klíčů), index.ts (kit store)
-  ui/          start, hud, album, shop, catchCard, results, dialogs, settings
-  kit/         g92 kit (vendored)
-public/fish/   WebP obrázky ryb (plné + náhledy 256 px)
-scripts/       build-images.mjs (sharp: PNG → WebP)
+  app.ts, outing.ts   obrazovky a jedna výprava k vodě
+  data/               druhy ryb, poznámky, vody, výbava, úkoly, poklady
+  game/               pravidla: záběry, zdolávání, deník, závody (bez obrazovky, otestované)
+  scene/              voda, krajina, zvířata, rybář a Mourek
+  ui/                 papírové obrazovky a ukazatele
+  audio/              nástroje, zvuky a skladby; všechno se počítá v prohlížeči, žádné nahrávky
+lab/                  dílna: malované obrázky (art), výřezy ryb (fish), ikona, nápis a náhledy scén
+public/art, fish      hotové obrázky z dílny
 ```
 
-### Obrázky ryb
+- Obrázky krajiny a postav maluje `lab/art` štětcem v plátně: `node lab/pack.mjs` (potřebuje běžící `npm run dev`).
+  Stejně vzniká nápis (`lab/logo.mjs`) a ikona (`lab/appicon.mjs`). Jak vznikly výřezy ryb, je v `lab/fish/`.
+- Vyváženost hlídá trpělivý robot: `SLOW=1 npx vitest run tests/balance.slow.test.ts`.
+- Postup hráče je v `localStorage` pod klíči `g92:ryby:*`.
+- V konzoli je hra pod `window.ryby`.
 
-Původní PNG výřezy (10 MB) byly převedeny na WebP s průhledností (≈ 1,9 MB včetně náhledů) a z repa
-odstraněny – zůstávají v historii gitu (commit `29d3b81`). Nové převedení:
-
-```bash
-git archive 29d3b81 ryby | tar -x -C /tmp/ryby-src
-node scripts/build-images.mjs --src=/tmp/ryby-src/ryby
-```
-
-### Uložený postup
-
-Vše je v `localStorage` pod klíčem `g92:ryby:save` (album, mince, úroveň, mise, vybavení, rekordy, nastavení).
-Při prvním spuštění se automaticky převezmou data z původní verze hry (mince, rekord, koupené pruty,
-denní odměna, předvolby) a staré klíče se smažou.
-
-## Nasazení
-
-GitHub Actions (`.github/workflows/deploy.yml`): typecheck → testy → build → GitHub Pages.
+Nasazení: GitHub Actions při pushi do `main` spustí kontrolu typů, testy a build a výsledek zveřejní na GitHub Pages.
 
 ---
 
-Obrázky ryb pocházejí z databáze českých ryb a jsou použity pouze pro vzdělávací a zábavní účely.
-Údaje o rybách vycházejí z českých rybářských atlasů; zajímavosti jsou zjednodušené pro děti.
+Kresby ryb pocházejí z databáze českých ryb a slouží jen ke vzdělávání a zábavě. Údaje o rybách vycházejí z českých
+rybářských atlasů a jsou zjednodušené pro děti.

@@ -1,5 +1,6 @@
 /** Angler and cat: paper puppets on joints. */
 import * as THREE from 'three';
+import { discard } from '../kit/game/three/stage';
 import { drawOrder, piece } from './cutouts';
 import { Strand } from './strand';
 
@@ -104,7 +105,7 @@ export class Angler {
   }
 
   hat(name: string | null): void {
-    this.hatMesh?.removeFromParent();
+    if (this.hatMesh) discard(this.hatMesh);
     this.hatMesh = null;
     if (!name || name === 'zadna') return;
     const m = piece(`hat.${name}`, U, [95, 92]);
@@ -232,7 +233,7 @@ export class Angler {
   }
 
   dispose(): void {
-    this.group.removeFromParent();
+    discard(this.group);
     this.rodInk.dispose();
     this.rodBody.dispose();
     for (const w of this.wraps) w.dispose();

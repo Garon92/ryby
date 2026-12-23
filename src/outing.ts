@@ -394,6 +394,7 @@ export class Outing {
         if (this.kind === 'volno' && e.len > 0.9 && !prefersReducedMotion()) this.slow = 0.5;
         break;
       case 'land':
+        hud.hint(null);
         this.landed(e.rig as Side, e.catch);
         break;
       case 'eaten':
@@ -560,7 +561,7 @@ export class Outing {
         },
       };
     } else {
-      this.strips[i] = app.hud.note(picture(`junk.${id}`, 54), f.name, 'Tuhle už máme. Co ta voda všechno schová!', i);
+      this.strips[i] = app.hud.note(picture(`junk.${id}`, 54), f.name, 'To už máme. Co ta voda všechno schová!', i);
       this.hang[i] = HANG[this.kind];
       this.deed({ k: 'find', id });
     }

@@ -220,6 +220,7 @@ export class FishBody {
   }
 
   dispose(): void {
+    // the shape itself stays: another fish of the same kind will want it
     this.mesh.removeFromParent();
     this.mesh.material.dispose();
   }

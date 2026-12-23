@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Rng } from '../core/rng';
 import type { LocationId } from '../data/species';
+import { discard } from '../kit/game/three/stage';
 import { drawOrder, piece, quads, sheetMaterial, type Put } from './cutouts';
 import type { Mood } from './mood';
 import { isNight } from '../game/rules';
@@ -782,7 +783,7 @@ export class Life {
       const b = this.beings[i]!;
       b.update(dt, t);
       if (b.gone) {
-        for (const p of b.parts) p.removeFromParent();
+        for (const p of b.parts) discard(p);
         this.beings.splice(i, 1);
       }
     }

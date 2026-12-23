@@ -28,7 +28,7 @@ export class Tackle {
   constructor(readonly floatId: FloatId, readonly baitDef: Bait) {
     const o = drawOrder(LINE_Z);
     this.float = piece(`float.${floatId}`, 0.62 / 140, [38, 74]);
-    this.bait = piece(`bait.${baitDef.id}`, (baitDef.id === 'trpytka' ? 0.36 : baitDef.id === 'zizala' || baitDef.id === 'kukurice' ? 0.34 : 0.42) / 130, EYE[baitDef.id]!);
+    this.bait = piece(`bait.${baitDef.id}`, (baitDef.id === 'trpytka' ? 0.44 : baitDef.id === 'zizala' || baitDef.id === 'kukurice' ? 0.34 : 0.42) / 130, EYE[baitDef.id]!);
     this.air.mesh.renderOrder = drawOrder(-0.4) + 4;
     this.wet.mesh.renderOrder = o + 1;
     this.float.renderOrder = drawOrder(-0.4) + 5;
@@ -120,7 +120,8 @@ export class Tackle {
         this.bait.visible = true;
         this.bait.position.set(r.hx, fly ? r.fy : r.hy, LINE_Z);
         this.bait.rotation.z = fly ? t * 7 : r.side * (r.hold ? 1.35 : 0.5) + Math.sin(t * (r.hold ? 24 : 7)) * 0.5;
-        this.bait.scale.x = 0.55 + 0.45 * Math.sin(t * (r.hold ? 19 : 6));
+        // it turns and flashes, but never thins to nothing
+        this.bait.scale.x = 0.7 + 0.3 * Math.sin(t * (r.hold ? 19 : 6));
         hang(p, N, tip.x, tip.y, r.hx, fly ? r.fy : r.hy, r.hold ? 0.02 : 0.25);
       }
       this.shown.set(x, this.y);

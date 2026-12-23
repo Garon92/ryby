@@ -1,6 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 512 512">
-<defs><linearGradient id="g92g-ryby" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#51beef"/><stop offset=".55" stop-color="#0ea5e9"/><stop offset="1" stop-color="#0b87bf"/></linearGradient>
-<radialGradient id="g92h-ryby" cx=".3" cy=".2" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-<rect width="512" height="512" rx="116" fill="url(#g92g-ryby)"/><rect width="512" height="512" rx="116" fill="url(#g92h-ryby)"/>
-<g transform="translate(97.28 97.28) scale(13.2267)" color="#fff" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12c-2 3.6-5 5.5-8.5 5.5S7 15.7 5.8 12C7 8.3 9.5 6.5 13 6.5s6.5 1.9 8.5 5.5Z" fill="currentColor" fill-opacity=".2"/><path d="M5.8 12 2.5 8.5v7Z"/><path d="M11 9.6c-.8 1.6-.8 3.2 0 4.8"/><circle cx="16.8" cy="11" r="1.1" fill="currentColor" stroke="none"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <clipPath id="r"><rect width="64" height="64" rx="15"/></clipPath>
+  <g clip-path="url(#r)" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#d9e9e2" d="M0 0h64v64H0z"/>
+    <path fill="#2f7a7b" d="M0 33q8-6 16 0t16 0 16 0 16 0v31H0z"/>
+    <path fill="#1f5560" d="M0 50q16-5 32 0t32-2v16H0z"/>
+    <g transform="rotate(10 33 32)">
+      <path fill="none" stroke="#2f2823" stroke-width="6.4" d="M33 5v53"/>
+      <path fill="none" stroke="#e0b674" stroke-width="2.8" d="M33 5v53"/>
+      <circle cx="33" cy="32" r="16" fill="#fbf4e4"/>
+      <path fill="#d8503c" d="M17 32a16 16 0 0 1 32 0q-16 5-32 0z"/>
+      <circle cx="33" cy="32" r="16" fill="none" stroke="#2f2823" stroke-width="3.4"/>
+      <path fill="none" stroke="#fff" stroke-width="3.2" stroke-opacity=".85" d="M24.5 28q1.500-4.500 5-6"/>
+    </g>
+  </g>
 </svg>

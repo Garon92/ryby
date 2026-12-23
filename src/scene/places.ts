@@ -160,7 +160,7 @@ export const PLACES: Record<LocationId, PlaceLook> = {
       k.tree(3, 'birch', wide ? -0.86 : -0.92, 4).tree(3, 'birch', wide ? -0.76 : -0.78, 3.4).tree(3, 'bush', 0.96, 1.6).tree(3, 'bush', wide ? 0.38 : 0.3, 1.1).tree(3, 'bush', -0.62, 1.2);
       for (const i of range(k.n(13))) k.on(3, i % 2 ? 'grass1' : 'grass2', -1 + i * 0.16 + k.r(-0.05, 0.05), k.r(0.45, 0.7), { tint: 'leaf', sway: 0.08 });
       k.rushes(['reed1', 'reed2', 'cattail1'], -0.52, -10.5, k.n(5), 1.5, 0.09).rushes(['cattail1', 'cattail2', 'reed2'], 0.4, -10.4, k.n(6), 1.5, 0.1).rushes(['reed1', 'cattail2'], 0.95, -9.8, k.n(5), 1.8, 0.07);
-      if (k.season !== 'zima') k.put({ s: 'iris', x: k.x(0.24, -10.2), y: -0.35, z: -10.2, h: 1.55, sway: 0.1, bare: true });
+      if (k.season === 'jaro' || k.season === 'leto') k.put({ s: 'iris', x: k.x(0.24, -10.2), y: -0.35, z: -10.2, h: 1.55, sway: 0.1, bare: true });
       k.pads(wide ? 0.42 : 0.35, -6.4, k.n(9), k.n(3)).pads(-0.12, -8.4, k.n(6), k.n(2), 0.2);
       if (k.season === 'zima') {
         k.on(3, 'snowman', wide ? 0.47 : 0.3, 1.75).on(3, 'sled', wide ? 0.31 : 0.36, 0.62);

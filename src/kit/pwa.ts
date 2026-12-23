@@ -28,8 +28,8 @@ interface PwaApp {
 }
 export const PWA_APPS: Record<AppId, PwaApp> = {
   anglictina: { id: 'anglictina', name: 'Angličtina', tagline: 'Příprava na maturitu', description: 'Slovíčka, gramatika, čtení s porozuměním a cvičné testy k maturitě.', category: 'learn', accent: '#3b82f6', path: '/anglictina/' },
-  tanky: { id: 'tanky', name: 'Tanky', tagline: 'Tanková bitva', description: 'Zamiř, vystřel a přechytrač soupeře v tankové bitvě.', category: 'play', accent: '#ef5350', path: '/tanky/' },
-  ryby: { id: 'ryby', name: 'Ryby', tagline: 'Rybaření u nás doma', description: 'Nahoď prut a chytej české ryby — album úlovků, mise a odměny.', category: 'play', accent: '#0ea5e9', path: '/ryby/' },
+  tanky: { id: 'tanky', name: 'Tanky', tagline: 'Tanková bitva', description: 'Plechové tanky ze stavebnice: zamiř, vystřel a přechytrač soupeře.', category: 'play', accent: '#ef5350', path: '/tanky/' },
+  ryby: { id: 'ryby', name: 'Ryby', tagline: 'Dědův rybářský deník', description: 'Čtyři české vody, 59 druhů ryb, jeden prut a kocour Mourek.', category: 'play', accent: '#0ea5e9', path: '/ryby/' },
   komari: { id: 'komari', name: 'Komáři', tagline: 'Plácni je všechny!', description: 'Bzzz… rychle, než tě štípnou! Plácačka na komáry.', category: 'play', accent: '#22c55e', path: '/komari/' },
   spojovacka: { id: 'spojovacka', name: 'Spojovačka', tagline: 'Spoj tři stejné', description: 'Prohazuj barevné tvary, skládej řady a odpal rakety a bomby.', category: 'play', accent: '#f59e0b', path: '/spojovacka/' },
   dots: { id: 'dots', name: 'Dots', tagline: 'Živé barevné tečky', description: 'Živá simulace částic: z pár pravidel vznikají buňky, řetězy i lov.', category: 'play', accent: '#14b8a6', path: '/dots/' },
@@ -48,7 +48,7 @@ export interface G92PwaOverrides {
   backgroundColor?: string;
   /** extra glob patterns to precache (default covers js/css/html/svg/png/webp/woff2/json/mp3) */
   globPatterns?: string[];
-  /** extra files NOT to precache (italic fonts and 404.html are always ignored) */
+  /** extra files NOT to precache (italic Nunito and 404.html are always ignored) */
   globIgnores?: string[];
   /** big assets (MB) allowed in precache (default 6) */
   maxFileSizeMB?: number;
@@ -106,7 +106,7 @@ export function g92Pwa(appId: AppId, o: G92PwaOverrides = {}) {
     workbox: {
       globPatterns: o.globPatterns ?? ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,avif,woff2,json,mp3,ogg,wav,ico,webmanifest}'],
       // italic Nunito is never used by default — don't precache it (+ the 404 page)
-      globIgnores: ['**/*italic*', '**/404.html', ...(o.globIgnores ?? [])],
+      globIgnores: ['**/nunito*italic*', '**/404.html', ...(o.globIgnores ?? [])],
       maximumFileSizeToCacheInBytes: (o.maxFileSizeMB ?? 6) * 1024 * 1024,
       cleanupOutdatedCaches: true,
       clientsClaim: true,

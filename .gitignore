@@ -3,3 +3,5 @@ node_modules/
 dist/
 dev-dist/
 *.log
+lab/fish/work/
+__pycache__/
