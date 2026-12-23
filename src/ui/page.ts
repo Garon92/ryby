@@ -41,7 +41,7 @@ function besideCat(sp: Species, size: number): HTMLElement {
   const CAT = 46; // cm, sitting, from the paws to the ears
   // the fish is long, the cat is tall: whichever is bigger decides
   const k = Math.min(230 / size, 78 / CAT);
-  const pic = fishPic(sp, { known: true, className: 'beside__fish' });
+  const pic = fishPic(sp, { known: true, now: true, className: 'beside__fish' });
   pic.style.width = `${Math.max(7, size * k)}px`;
   return h('div', { class: `beside ${size * k > 110 ? 'is-long' : ''}`, role: 'img', 'aria-label': `Vedle Mourka: ${cm(size)}` }, catPic(CAT * k, 'alert'), pic);
 }

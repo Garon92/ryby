@@ -116,13 +116,13 @@ function pencil(i: HTMLImageElement, w: number, hgt: number): HTMLCanvasElement 
 }
 
 /** Picture of a fish; those not caught yet are only pencilled. `big` is for a page, otherwise a thumbnail. */
-export function fishPic(sp: Species, o: { known: boolean; big?: boolean; className?: string; label?: string }): HTMLElement {
+export function fishPic(sp: Species, o: { known: boolean; big?: boolean; /** shown at once, not in a long list */ now?: boolean; className?: string; label?: string }): HTMLElement {
   const box = h('span', { class: `fish ${o.known ? 'is-known' : 'is-sketch'} ${o.className ?? ''}`, role: 'img', 'aria-label': o.label ?? (o.known ? sp.name : 'Ryba, kterou ještě nemáš') });
   const src = o.big ? pictureOf(sp.id) : thumbOf(sp.id);
   const ratio = 1 / Math.max(0.18, shapeOf(sp.id)?.a ?? 0.45);
   box.style.setProperty('--ratio', String(ratio));
   if (o.known) {
-    const i = h('img', { src, alt: '', loading: o.big ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' });
+    const i = h('img', { src, alt: '', loading: o.big || o.now ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' });
     box.append(i);
   } else
     void image(src).then(

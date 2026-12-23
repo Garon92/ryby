@@ -118,6 +118,11 @@ export class App {
       locked,
       fishing: () => this.setOut(),
     });
+    // papers are stamped and painted by CSS; the sound follows the picture
+    root.addEventListener('animationstart', (e) => {
+      const name = ({ stamp: 'stamp', ink: 'paint', medal: 'medal' } as Record<string, string>)[e.animationName];
+      if (name) this.audio.ui(name);
+    });
     this.world.onNoise = (n, x) => this.role !== 'wait' && this.audio.noise(n, Math.max(-1, Math.min(1, x / 8)));
     this.screens();
     this.pointer(canvas);
@@ -222,7 +227,7 @@ export class App {
     world.calm = prefersReducedMotion();
     world.update(0, this.t);
     await this.stage.warm(world.scene, world.view.camera);
-    this.audio.place(s);
+    this.audio.place({ place: s.place, mood: s.mood, tank: !!p.tank, far: role === 'title' || role === 'wait' });
     this.dirty = 3;
   }
 
@@ -542,7 +547,8 @@ export class App {
     g.o.level = save.data.prefs.level;
     this.outing = new Outing(this, kind, g, this.race);
     this.input.two = kind === 'duo';
-    this.audio.music(kind === 'zavod' ? 'race' : p.place);
+    this.audio.near();
+    this.audio.music(kind === 'volno' ? p.place : 'race');
     ui.go('voda');
   }
 

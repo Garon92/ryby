@@ -478,7 +478,8 @@ export function tone(o: ToneOptions, out = seconds(o.dur, o.rate), gain = 1): Fl
   const at = (i: number) => {
     const t = i / rate;
     let cents = (o.cents?.(t) ?? 0) + drift;
-    let amp = o.amp(t) * gain;
+    // the envelope is asked a little past the end; a fractional power of a negative number must not poison the mix
+    let amp = (o.amp(t) || 0) * gain;
     if (vib) {
       const depth = smooth(vib.delay, vib.delay + 0.35, t);
       const s = Math.sin(TAU * (vib.hz * t * (1 + 0.02 * Math.sin(t * 1.7)) + vp));

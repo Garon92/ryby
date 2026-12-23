@@ -291,6 +291,7 @@ export class Outing {
     } else if (this.timed && !this.ending) {
       this.clock += dt;
       hud.time(RACE_TIME - this.clock);
+      app.audio.hurry(RACE_TIME - this.clock);
       if (this.clock >= RACE_TIME) this.whistle();
     }
     this.keys(dt);
@@ -324,6 +325,7 @@ export class Outing {
     const night = isNight(mood.clock);
     mood.clock = (mood.clock + dt / DAY) % 1;
     this.env.clock = mood.clock;
+    this.app.audio.hour();
     if (night && !isNight(mood.clock) && this.deal !== null) {
       this.deal = null;
       this.world.life.goodbye();
