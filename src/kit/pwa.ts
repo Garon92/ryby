@@ -42,6 +42,10 @@ export interface G92PwaOverrides {
   /** 'standalone' (default) or 'fullscreen' for games that want it */
   display?: 'standalone' | 'fullscreen' | 'minimal-ui';
   orientation?: 'any' | 'portrait' | 'landscape';
+  /** colour of the system bars (default: the accent of the app) */
+  themeColor?: string;
+  /** what fills the screen while an installed app starts */
+  backgroundColor?: string;
   /** extra glob patterns to precache (default covers js/css/html/svg/png/webp/woff2/json/mp3) */
   globPatterns?: string[];
   /** extra files NOT to precache (italic fonts and 404.html are always ignored) */
@@ -89,8 +93,8 @@ export function g92Pwa(appId: AppId, o: G92PwaOverrides = {}) {
       scope,
       display: o.display ?? ('standalone' as const),
       orientation: o.orientation ?? ('any' as const),
-      theme_color: app.accent,
-      background_color: '#f5f6fb',
+      theme_color: o.themeColor ?? app.accent,
+      background_color: o.backgroundColor ?? '#f5f6fb',
       categories,
       icons: [
         { src: 'pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
