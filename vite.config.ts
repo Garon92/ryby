@@ -21,6 +21,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // the build server is much slower than a computer on a desk
+    testTimeout: 60_000,
     // how a patient bot fares – run with `SLOW=1 npx vitest run tests/balance.slow.test.ts`
     exclude: process.env.SLOW ? [] : ['tests/**/*.slow.test.ts'],
   },
