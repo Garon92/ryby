@@ -44,7 +44,7 @@ const VERT = /* glsl */ `
     vec2 q = position.xy * place.w;
     vec3 p = place.xyz;
     if (look.x > 1.5 && look.x < 2.5) p += vec3(q.x, 0.02, -q.y);
-    else if (look.x > 2.5 && look.x < 3.5) p.xy += vec2(q.x * 0.045 * c - q.y * s, q.x * 0.045 * s + q.y * c);
+    else if (look.x > 2.5 && look.x < 3.5) p.xy += vec2(q.x * 0.05 * c - q.y * s, q.x * 0.05 * s + q.y * c);
     else p.xy += vec2(q.x * c - q.y * s, q.x * s + q.y * c);
     vPos = p;
     gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
@@ -79,11 +79,17 @@ const FRAG = /* glsl */ `
       float brk = smoothstep(0.36, 0.5, texture2D(uPaint, vec2(atan(vUv.y, vUv.x) * 0.16 + vLook.w, 0.4)).b);
       a = smoothstep(w, 0.0, abs(d - 0.9)) * brk + 0.4 * smoothstep(w, 0.0, abs(d - 0.62)) * (1.0 - brk * 0.4);
     } else if (k < 3.5) {
-      a = smoothstep(1.0, 0.2, abs(vUv.y)) * smoothstep(1.0, 0.4, abs(vUv.x));
+      a = smoothstep(1.0, 0.3, abs(vUv.y)) * smoothstep(1.0, 0.5, abs(vUv.x));
+      c = mix(c, ink, smoothstep(0.15, 0.5, vUv.x) * 0.45);
+      lit = false;
     } else if (k < 4.5) {
       float an = atan(vUv.y, vUv.x);
       float star = 0.5 + 0.42 * abs(cos(an * 3.0));
-      a = vLook.w > 0.6 ? smoothstep(star, star - 0.2, d) : smoothstep(0.8, 0.45, d);
+      float edge = vLook.w > 0.7 ? star : 0.84;
+      a = smoothstep(edge, edge - 0.12, d);
+      c = mix(c, uShade * 0.86, smoothstep(edge - 0.4, edge - 0.12, d) * 0.6);
+      c *= mix(vec3(1.0), uSun, 0.7);
+      lit = false;
     } else if (k < 5.5) {
       vec2 q = vec2(vUv.x, vUv.y);
       float w = (1.0 - q.x * q.x) * 0.44;

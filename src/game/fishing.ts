@@ -47,6 +47,8 @@ export interface Fish {
   school: number;
   gold: boolean;
   seen: boolean;
+  /** came from the deep instead of from the side; the drawing fades it in */
+  deep: boolean;
 }
 
 export type RigState = 'idle' | 'fly' | 'sink' | 'wait' | 'bite' | 'fight' | 'land' | 'show';
@@ -89,6 +91,8 @@ export interface Rig {
   slack: number;
   dip: number;
   duck: number;
+  /** seconds until the hook catches on something lying at the bottom */
+  find: number;
   fight: number;
   got: Catch | null;
 }
@@ -143,9 +147,10 @@ export class Fishing {
   private spawnIn = 0;
 
   constructor(readonly o: FishingOptions) {
+    // fish must know what hangs on the hooks before the first of them swims in
     this.rigs = o.rigs.map((r, i) => ({
       i, side: r.side, rod: r.rod, bait: r.bait, state: 'idle', t: 0, hold: false, fx: 0, fy: 0, hx: 0, hy: 0, depth: 0, from: [0, 0], to: [0, 0], fly: 1,
-      fish: null, junk: null, tension: 0, stamina: 1, force: 1, mode: 'rest', modeT: 0, head: [1, 0], over: 0, slack: 0, dip: 0, duck: 0, fight: 0, got: null,
+      fish: null, junk: null, tension: 0, stamina: 1, force: 1, mode: 'rest', modeT: 0, head: [1, 0], over: 0, slack: 0, dip: 0, duck: 0, find: 0, fight: 0, got: null,
     }));
     const n = this.crowd;
     while (this.fish.length < n) this.spawn(true);
@@ -159,26 +164,41 @@ export class Fishing {
 
   spawn(inside = false, only?: Species, o: { gold?: boolean; cm?: number } = {}): Fish {
     const { rng, env, known, favour, pool } = this.o;
-    const sp = only ?? rollSpecies(rng, env, known, favour, this.food && this.food.left > 0 ? this.rigs[0]?.bait.id : undefined);
+    const sp = only ?? rollSpecies(rng, env, known, favour, rng.pick(this.rigs)?.bait.id, this.food !== null);
     const small = sp.sizeMax <= 26 && sp.rarity <= 2 && !o.gold;
     const n = small && !only ? rng.int(1, 3) : 1;
     const school = ids;
     let first: Fish | null = null;
-    const side = rng.chance(0.5) ? 1 : -1;
+    const open = ([1, -1] as const).filter((d) => pool.bed(d * pool.half) < -2);
+    const side = open.length ? rng.pick(open) : rng.chance(0.5) ? 1 : -1;
+    const deep = !inside && open.length === 0;
     const y0 = this.homeY(sp, 0);
+    const [from, to] = this.span();
     for (let i = 0; i < n; i++) {
       const cm = o.cm ?? rollSize(rng, sp);
       const len = lengthOf(cm);
-      const x = inside ? rng.range(-pool.half * 0.6, pool.half * 0.92) : side * (pool.half + len * 0.6 + 0.3 + i * len * 1.1);
+      const x = inside || deep ? rng.range(from + 0.4, to - 0.4) : side * (pool.half + len * 0.6 + 0.3 + i * len * 1.1);
       const f: Fish = {
-        id: ids++, sp, cm, len, x, y: clamp(y0 + rng.range(-0.4, 0.4) * i, pool.bed(x) + len * 0.2, -0.3), z: rng.range(-4.6, -1.1), vx: 0, vy: 0, dir: side > 0 ? -1 : 1, state: 'swim',
-        tx: 0, ty: 0, tz: 0, wait: 0, cruise: rng.range(0.34, 0.6) * (0.75 + 0.2 * len), rig: -1, t: 0, n: 0, shy: rng.range(0.5, 3), stay: rng.range(45, 110), school, gold: o.gold ?? false, seen: false,
+        id: ids++, sp, cm, len, x, y: clamp(y0 + rng.range(-0.4, 0.4) * i, pool.bed(x) + len * 0.2, -0.3), z: deep ? -6 : rng.range(-4.6, -1.1), vx: 0, vy: 0, dir: side > 0 ? -1 : 1, state: 'swim',
+        tx: 0, ty: 0, tz: 0, wait: 0, cruise: rng.range(0.34, 0.6) * (0.75 + 0.2 * len), rig: -1, t: 0, n: 0, shy: rng.range(0.5, 3), stay: rng.range(45, 110), school, gold: o.gold ?? false, seen: false, deep,
       };
       this.aim(f);
       this.fish.push(f);
       first ??= f;
     }
     return first!;
+  }
+
+  /** the part of the water where it is deep enough to swim */
+  private room: [number, number] | null = null;
+  private span(): [number, number] {
+    if (this.room) return this.room;
+    const p = this.o.pool;
+    let a = -p.half * 0.94;
+    let b = p.half * 0.96;
+    while (a < 0 && p.bed(a) > -1.9) a += 0.1;
+    while (b > 0 && p.bed(b) > -1.9) b -= 0.1;
+    return (this.room = [a, b]);
   }
 
   private homeY(sp: Species, x: number): number {
@@ -189,7 +209,7 @@ export class Fishing {
 
   /** a new place to go to */
   private aim(f: Fish): void {
-    const { rng, pool } = this.o;
+    const { rng } = this.o;
     const lead = this.fish.find((g) => g.school === f.school && g !== f && g.state === 'swim');
     if (lead && lead.id < f.id) {
       f.tx = lead.tx + rng.range(-0.9, 0.9);
@@ -197,7 +217,8 @@ export class Fishing {
       f.tz = lead.tz + rng.range(-0.7, 0.7);
     } else {
       const food = this.food && this.food.left > 0;
-      f.tx = food && rng.chance(0.75) ? this.food!.x + rng.range(-1.6, 1.6) : rng.range(-pool.half * 0.86, pool.half * 0.94);
+      const [a, b] = this.span();
+      f.tx = clamp(food && rng.chance(0.75) ? this.food!.x + rng.range(-1.6, 1.6) : rng.range(a, b), a, b);
       f.ty = this.homeY(f.sp, f.tx);
       f.tz = rng.range(-4.8, -1);
     }
@@ -325,6 +346,16 @@ export class Fishing {
     f.ty = f.y - 0.8;
   }
 
+  /** put a fish straight on the hook (tests, the first lesson) */
+  hookNow(i: number, f: Fish, x: number, y: number): void {
+    const r = this.rigs[i]!;
+    r.hx = r.fx = x;
+    r.hy = y;
+    r.fish = f;
+    f.rig = i;
+    this.strike(r);
+  }
+
   private strike(r: Rig): void {
     const f = r.fish;
     r.state = 'fight';
@@ -371,7 +402,7 @@ export class Fishing {
     for (const f of this.fish) this.stepFish(f, dt);
     for (let i = this.fish.length - 1; i >= 0; i--) {
       const f = this.fish[i]!;
-      if (f.state === 'leave' && Math.abs(f.x) > pool.half + f.len + 0.6) this.fish.splice(i, 1);
+      if (f.state === 'leave' && (f.deep ? f.t > 3 : Math.abs(f.x) > pool.half + f.len + 0.6)) this.fish.splice(i, 1);
       else if (!f.seen && Math.abs(f.x) < pool.half - f.len * 0.4) {
         f.seen = true;
         if (f.gold || f.sp.rarity >= 4 || f.sp.id === this.o.favour) this.events.push({ k: 'rare', fish: f });
@@ -415,7 +446,7 @@ export class Fishing {
           return;
         }
       } else {
-        const drift = pool.flow * (way === 'hladina' ? 0.5 : 0.3) * dt;
+        const drift = pool.flow * (way === 'hladina' ? 0.38 : 0.28) * dt;
         const x = clamp(r.fx + drift, a, b);
         if (drift > 0 && x === r.fx && r.t > 1 && r.slack === 0) {
           r.slack = 1;
@@ -432,14 +463,18 @@ export class Fishing {
             r.hy = goal;
             r.state = 'wait';
             r.t = 0;
-            if (goal <= floor + 0.02 && way === 'splavek') this.events.push({ k: 'bottom', rig: r.i, x, y: floor });
+            r.find = 0;
+            if (goal <= floor + 0.02 && way === 'splavek') {
+              this.events.push({ k: 'bottom', rig: r.i, x, y: floor });
+              if (!this.o.clean && rng.chance(0.08)) r.find = rng.range(2, 6);
+            }
           }
         } else r.hy += (goal - r.hy) * Math.min(1, dt * 5);
         r.dip += (0 - r.dip) * Math.min(1, dt * (r.dip < 0 ? 3 : 6));
       }
       if (r.state === 'wait' && !r.fish) {
         const floor = pool.bed(r.hx) + 0.3;
-        if (!this.o.clean && way === 'splavek' && r.hy < floor && r.t > 7 && rng.chance(0.028 * dt * 1)) {
+        if (r.find > 0 && r.hy < floor && (r.find -= dt) <= 0) {
           // something heavy hangs on the hook
           const have = this.o.junk ?? [];
           const left = JUNK.filter((j) => !have.includes(j));
@@ -593,7 +628,7 @@ export class Fishing {
     }
     if (r.tension >= 1) {
       if (!L.snap) r.tension = 0.99;
-      else if ((r.over += dt) > 0.5) {
+      else if ((r.over += dt) > L.grace) {
         this.events.push({ k: 'snap', rig: r.i, fish: f });
         this.lose(r);
         return;
@@ -641,8 +676,12 @@ export class Fishing {
       if (f.wait <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 0.3) {
         if (f.stay < 0 && !this.food) {
           f.state = 'leave';
-          f.tx = (rng.chance(0.5) ? 1 : -1) * (pool.half + f.len + 1.5);
+          f.t = 0;
+          const open = ([1, -1] as const).filter((d) => pool.bed(d * pool.half) < -2);
+          f.deep = open.length === 0;
+          f.tx = f.deep ? f.x + (rng.chance(0.5) ? 1.5 : -1.5) : rng.pick(open) * (pool.half + f.len + 1.5);
           f.ty = f.y;
+          if (f.deep) f.tz = -6.5;
         } else this.aim(f);
       }
       if (f.shy <= 0) {
@@ -677,7 +716,7 @@ export class Fishing {
           }
           f.state = 'look';
           f.t = 0;
-          f.wait = rng.range(0.5, 1.9) * (f.sp.diet === 'dravec' ? 0.6 : 1);
+          f.wait = rng.range(0.5, 1.9) * (r.bait.id === 'muska' ? 0.3 : f.sp.diet === 'dravec' ? 0.6 : 1);
         } else if (f.t > (chase ? 4 : 9)) this.free(f, rng.range(3, 7));
       } else if (f.state === 'look') {
         speed = 0.7;
@@ -687,7 +726,8 @@ export class Fishing {
           if (!r.fish && r.state === 'wait' && rng.chance(p)) {
             f.state = 'nibble';
             f.t = 0;
-            f.n = rng.int(0, f.sp.diet === 'dravec' ? 1 : 3) * 2;
+            // a fly is gone in one gulp, a worm gets tasted first
+            f.n = r.bait.id === 'muska' ? 0 : rng.int(0, f.sp.diet === 'dravec' ? 1 : 3) * 2;
             f.wait = rng.range(0.25, 0.6);
             r.fish = f;
           } else this.free(f, rng.range(5, 11));
@@ -734,7 +774,7 @@ export class Fishing {
     f.vy += ((dy / d) * speed * slow * 0.75 - f.vy) * e;
     f.x += f.vx * dt;
     f.y += f.vy * dt;
-    f.z += clamp(f.tz - f.z, -1, 1) * Math.min(1, dt * (f.state === 'swim' ? 0.35 : 1.6));
+    f.z += clamp(f.tz - f.z, -1, 1) * Math.min(1, dt * (f.state === 'swim' || f.state === 'leave' ? 0.5 : 1.6));
     if (f.state !== 'come' && f.state !== 'look' && f.state !== 'nibble' && Math.abs(f.vx) > 0.09) f.dir = f.vx > 0 ? 1 : -1;
     const floor = pool.bed(clamp(f.x, -pool.half, pool.half)) + f.len * (f.sp.zone === 'dno' ? 0.13 : 0.2);
     const roof = -0.12 - f.len * 0.13;
@@ -747,9 +787,10 @@ export class Fishing {
   pull(f: Fish, r: Rig): number {
     const { pool, env } = this.o;
     if (f.gold) return 1.6;
+    const drifting = r.bait.id === 'muska' && pool.flow > 0 ? 1.35 : 1;
     const share = clamp(r.hy / Math.min(-0.5, pool.bed(r.hx)), 0, 1);
     const wet = env.weather === 'dest' ? 1.2 : env.weather === 'mlha' ? 1.1 : 1;
-    return taste(f.sp, r.bait.id) * depthFit(f.sp, share) * hourFit(f.sp, env.clock) * wet;
+    return taste(f.sp, r.bait.id) * depthFit(f.sp, share, r.bait.way === 'hladina') * hourFit(f.sp, env.clock) * wet * drifting;
   }
 
   private notice(f: Fish): void {
@@ -770,7 +811,7 @@ export class Fishing {
         best = r;
       }
     }
-    if (best && rng.chance(clamp(top * 0.36, 0, 0.85))) {
+    if (best && rng.chance(clamp(top * (best.bait.way === 'privlac' ? 0.7 : 0.36), 0, 0.88))) {
       f.state = 'come';
       f.rig = best.i;
       f.t = 0;

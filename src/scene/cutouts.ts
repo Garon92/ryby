@@ -229,3 +229,50 @@ function sharedMaterial(sheet: Sheet): THREE.ShaderMaterial {
   }
   return m;
 }
+
+/** Soft dark patches under things that lie on the bottom, so nothing seems to float. */
+export function shadows(list: Put[], bed: (x: number, z: number) => number): THREE.Mesh {
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const k: number[] = [];
+  const idx: number[] = [];
+  for (const p of list) {
+    if (p.y > -0.4 || p.z < -8.2 || p.flat || p.tint === 'leaf') continue;
+    const c = cutOf(p.s);
+    const solid = !p.sway;
+    const w = (c.w * (p.h / c.H) * (p.wide ?? 1) * (solid ? 0.55 : 0.4)) as number;
+    const d = Math.min(0.5, w * (solid ? 0.34 : 0.2));
+    const i = pos.length / 3;
+    const z = p.z + 0.12;
+    const y = (dx: number, dz: number) => bed(p.x + dx, z + dz) + 0.03;
+    for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      const lift = Math.max(0, y(u * w, -v * d) - y(0, 0));
+      pos.push(p.x + u * w, y(0, 0) + d * 0.2 + v * d * 0.5 + lift * 0.3, z);
+      uv.push(u, v);
+      k.push(solid ? 0.5 : 0.26);
+    }
+    idx.push(i, i + 1, i + 2, i + 2, i + 1, i + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('k', new THREE.Float32BufferAttribute(k, 1));
+  g.setIndex(idx);
+  const m = new THREE.ShaderMaterial({
+    uniforms: uniforms(),
+    vertexShader: 'attribute float k; varying vec2 vUv; varying vec3 vPos; varying float vK; void main() { vUv = uv; vK = k; vec4 w = modelMatrix * vec4(position, 1.0); vPos = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `${GLSL}
+      varying vec2 vUv; varying vec3 vPos; varying float vK;
+      void main() {
+        float d = length(vUv) + (texture2D(uPaint, vPos.xy * 0.3).b - 0.5) * 0.3;
+        float a = smoothstep(1.0, 0.15, d) * vK * exp(-max(0.0, -vPos.z - 1.0) * uMurk * 1.2);
+        gl_FragColor = vec4(uDeep * 0.42, a);
+      }`,
+    transparent: true,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = drawOrder(-9.4);
+  return mesh;
+}

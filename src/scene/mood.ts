@@ -73,7 +73,7 @@ export const GRASS: Record<Season, [string, string]> = {
   jaro: ['#7fa552', '#c6d987'],
   leto: ['#7c9a50', '#bcc87e'],
   podzim: ['#94884a', '#d3bd72'],
-  zima: ['#c3cede', '#f7f9fc'],
+  zima: ['#d9e4f3', '#ffffff'],
 };
 
 export interface Palette {

@@ -1,8 +1,8 @@
-/** Three sheets of painted things. The scene uses them as textures, the rest of the game cuts pictures out of them. */
+/** Sheets of painted things; the one with winter is fetched only when it snows. The scene uses them as textures, the rest of the game cuts pictures out of them. */
 import * as THREE from 'three';
 import DATA from '../data/atlas.json';
 
-export type Sheet = 'land' | 'deep' | 'folk';
+export type Sheet = 'land' | 'deep' | 'folk' | 'zima';
 
 export interface Cut {
   sheet: Sheet;
@@ -34,11 +34,12 @@ export const sheetSize = (s: Sheet): { w: number; h: number } => size[s];
 
 const images = new Map<Sheet, HTMLImageElement>();
 const textures = new Map<Sheet, THREE.Texture>();
-let ready: Promise<void> | null = null;
+const ready = new Map<Sheet, Promise<void>>();
 
-export function loadSheets(): Promise<void> {
-  ready ??= Promise.all(
-    (Object.keys(size) as Sheet[]).map(async (s) => {
+function loadSheet(s: Sheet): Promise<void> {
+  let p = ready.get(s);
+  if (!p) {
+    p = (async () => {
       const i = new Image();
       i.src = `${import.meta.env.BASE_URL}art/${s}.webp`;
       await i.decode();
@@ -50,9 +51,16 @@ export function loadSheets(): Promise<void> {
       t.userData.shared = true;
       t.needsUpdate = true;
       textures.set(s, t);
-    }),
-  ).then(() => undefined);
-  return ready;
+    })();
+    // a failed download may be tried again
+    p.catch(() => ready.delete(s));
+    ready.set(s, p);
+  }
+  return p;
+}
+
+export async function loadSheets(winter = false): Promise<void> {
+  await Promise.all((['land', 'deep', 'folk', ...(winter ? ['zima'] : [])] as Sheet[]).map(loadSheet));
 }
 
 export function sheetTexture(s: Sheet): THREE.Texture {
@@ -77,6 +85,6 @@ export function picture(name: string, h: number, o: { className?: string; flip?:
   g.imageSmoothingQuality = 'high';
   g.scale((el.width / c.W) * (o.flip ? -1 : 1), el.height / c.H);
   if (o.flip) g.translate(-c.W, 0);
-  void loadSheets().then(() => g.drawImage(images.get(c.sheet)!, c.x, c.y, c.w, c.h, c.ox, c.oy, c.w, c.h));
+  void loadSheet(c.sheet).then(() => g.drawImage(images.get(c.sheet)!, c.x, c.y, c.w, c.h, c.ox, c.oy, c.w, c.h));
   return el;
 }

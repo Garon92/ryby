@@ -153,7 +153,7 @@ const VERT = /* glsl */ `
 const FRAG = /* glsl */ `
   ${GLSL}
   uniform sampler2D uSkin;
-  uniform float uSketch, uInk, uFlash, uDim, uAlpha;
+  uniform float uSketch, uInk, uFlash, uDim, uAlpha, uLit;
   uniform vec3 uCoat;
   varying vec2 vUv;
   varying vec3 vPos, vNor;
@@ -178,7 +178,8 @@ const FRAG = /* glsl */ `
     // light falls from above, bellies stay cool
     float up = n.y * 0.5 + 0.5;
     vec3 lit = mix(uShade, uSun, smoothstep(0.12, 0.72, up));
-    c *= mix(lit, vec3(1.0), 0.35 + 0.3 * vFin);
+    c *= mix(lit, vec3(1.0), 0.24 + 0.2 * vFin) * (1.0 + uLit);
+    c = mix(c, vec3(l), -0.12 * uLit);
     vec3 eye = normalize(uEye - vPos);
     float gloss = pow(max(dot(reflect(-eye, n), normalize(vec3(-0.25, 0.9, 0.35))), 0.0), 9.0) * (1.0 - vFin);
     c += uSun * gloss * 0.26;
@@ -205,7 +206,7 @@ export class FishBody {
     const [waves, front] = SWIM[id] ?? [0.95, 0.08];
     this.u = {
       uSkin: { value: skinOf(id) }, uPhase: { value: 0 }, uAmp: { value: 0.03 }, uBend: { value: 0 }, uWaves: { value: waves }, uFront: { value: front }, uSize: { value: 1 },
-      uSketch: { value: 0 }, uInk: { value: 0 }, uFlash: { value: 0 }, uDim: { value: 0 }, uAlpha: { value: 1 }, uCoat: { value: new THREE.Vector3() },
+      uSketch: { value: 0 }, uInk: { value: 0 }, uFlash: { value: 0 }, uDim: { value: 0 }, uLit: { value: 0 }, uAlpha: { value: 1 }, uCoat: { value: new THREE.Vector3() },
     };
     const m = new THREE.ShaderMaterial({ uniforms: uniforms(this.u), vertexShader: VERT, fragmentShader: FRAG, transparent: true, side: THREE.FrontSide });
     this.mesh = new THREE.Mesh(bodyOf(id), m);

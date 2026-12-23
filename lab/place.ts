@@ -16,7 +16,7 @@ import { paintTexture, rgb, U } from '../src/scene/wash';
 const q = new URLSearchParams(location.search);
 const place = PLACES[(q.get('misto') ?? 'rybnik') as LocationId];
 const season = (q.get('obdobi') ?? 'leto') as Season;
-await loadSheets();
+await loadSheets(true);
 paintTexture();
 const scene = new THREE.Scene();
 const view = new View();

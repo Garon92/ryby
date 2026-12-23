@@ -20,5 +20,5 @@
     "allowImportingTsExtensions": true,
     "useDefineForClassFields": true
   },
-  "include": ["src", "tests", "vite.config.ts"]
+  "include": ["src", "tests", "lab", "vite.config.ts"]
 }

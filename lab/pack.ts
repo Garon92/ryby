@@ -1,10 +1,11 @@
-/** Paints everything and lays it out on three sheets. `node lab/pack.mjs` saves them. */
+/** Paints everything and lays it out on four sheets. `node lab/pack.mjs` saves them. */
 import { LIST } from './art/index';
 
 const SHEETS: Record<string, { w: number; from: string[] }> = {
   land: { w: 2048, from: ['oak', 'willow', 'birch', 'poplar', 'spruce', 'pine', 'bush', 'orchard', 'cattail', 'reed', 'grass', 'iris', 'fern', 'lilypad', 'lily', 'church', 'house', 'cottage', 'mill', 'bridge', 'dam', 'haystack', 'fence', 'shrine', 'heron', 'vodnik'] },
   deep: { w: 2048, from: ['milfoil', 'pondweed', 'elodea', 'ribbon', 'stone', 'pebbles', 'log', 'stump', 'snag', 'mussel', 'crayfish', 'chapel', 'ruin', 'well', 'signpost', 'pier', 'boat', 'fry', 'junk'] },
   folk: { w: 1536, from: ['kluk', 'holka', 'deda', 'babicka', 'hats', 'cat', 'duck', 'kingfisher', 'dragonfly', 'frog', 'swallow', 'butterfly', 'bucket', 'baits', 'floats', 'icons', 'scale'] },
+  zima: { w: 1536, from: ['bare', 'winter'] },
 };
 const PAD = 12;
 

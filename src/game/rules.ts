@@ -69,12 +69,12 @@ export function band(sp: Species): [number, number] {
   return sp.zone === 'hladina' ? [0.05, 0.3] : sp.zone === 'stred' ? [0.28, 0.72] : [0.74, 0.98];
 }
 
-/** does the hook hang where the fish looks for food? 1 = right in front of it */
-export function depthFit(sp: Species, share: number): number {
+/** Does the hook hang where the fish looks for food? 1 = right in front of it. They rise for what floats on top. */
+export function depthFit(sp: Species, share: number, top = false): number {
   const [a, b] = band(sp);
   const off = share < a ? a - share : share > b ? share - b : 0;
   // fish come up more willingly than they go down
-  return Math.max(0.06, 1 - off * (share < a ? 1.5 : 2.1));
+  return Math.max(0.06, 1 - off * (share < a ? (top ? 0.8 : 1.5) : 2.1));
 }
 
 export function hourFit(sp: Species, clock: number): number {
@@ -100,9 +100,10 @@ export function weightOf(sp: Species, env: Env, known: ReadonlySet<string>, favo
 
 export const livingAt = (place: LocationId): Species[] => SPECIES.filter((s) => s.locations.includes(place));
 
-export function rollSpecies(rng: Rng, env: Env, known: ReadonlySet<string>, favour?: string, bait?: BaitId): Species {
+export function rollSpecies(rng: Rng, env: Env, known: ReadonlySet<string>, favour?: string, bait?: BaitId, food = false): Species {
   const list = livingAt(env.place);
-  const w = list.map((s) => weightOf(s, env, known, favour) * (bait ? 0.25 + taste(s, bait) : 1));
+  // whoever likes what hangs on the hook comes more often; groundbait makes it stronger
+  const w = list.map((s) => weightOf(s, env, known, favour) * (bait ? (food ? 0.25 + taste(s, bait) : 0.7 + taste(s, bait) * 0.4) : 1));
   let r = rng.next() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < list.length; i++) if ((r -= w[i]!) <= 0) return list[i]!;
   return list[list.length - 1]!;
@@ -134,8 +135,8 @@ export function reward(sp: Species, o: { first: boolean; trophy: boolean; favour
   return n;
 }
 
-export const LEVELS: Record<Level, { window: number; auto: boolean; snap: boolean; slip: number; pull: number }> = {
-  lehka: { window: 6, auto: true, snap: false, slip: Infinity, pull: 0.72 },
-  normalni: { window: 1.7, auto: false, snap: true, slip: 6, pull: 1 },
-  tezka: { window: 1.0, auto: false, snap: true, slip: 3.2, pull: 1.2 },
+export const LEVELS: Record<Level, { window: number; auto: boolean; snap: boolean; grace: number; slip: number; pull: number }> = {
+  lehka: { window: 6, auto: true, snap: false, grace: 9, slip: Infinity, pull: 0.72 },
+  normalni: { window: 1.7, auto: false, snap: true, grace: 0.75, slip: 6, pull: 1 },
+  tezka: { window: 1.0, auto: false, snap: true, grace: 0.42, slip: 3.2, pull: 1.2 },
 };

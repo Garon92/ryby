@@ -57,9 +57,20 @@ export class Kit {
   tree(ridge: number, kind: 'oak' | 'willow' | 'birch' | 'poplar' | 'bush' | 'orchard', u: number, h: number, o: Partial<Put> = {}): this {
     const flip = o.flip ?? this.r() < 0.5;
     const dim = o.dim ?? 0;
-    this.on(ridge, `${kind}.wood`, u, h, { flip, dim, ...o });
+    const winter = this.season === 'zima';
+    this.on(ridge, `${kind}.${winter ? 'bare' : 'wood'}`, u, h, { flip, dim, ...o });
     const wood = this.out[this.out.length - 1]!;
-    if (this.season !== 'zima') this.put({ ...wood, s: `${kind}.leaf`, tint: 'leaf', sway: kind === 'willow' ? 0.32 : 0.1, z: wood.z + 0.01 });
+    if (!winter) this.put({ ...wood, s: `${kind}.leaf`, tint: 'leaf', sway: kind === 'willow' ? 0.32 : 0.1, z: wood.z + 0.01 });
+    return this;
+  }
+
+  /** sheets of ice on a winter pond */
+  ice(u: number, z: number, n: number, spread = 0.3): this {
+    if (this.season !== 'zima') return this;
+    for (let i = 0; i < n; i++) {
+      const zz = z + this.r(-0.8, 0.8);
+      this.put({ s: this.r() < 0.6 ? 'ice1' : 'ice2', x: this.x(u + this.r(-spread, spread), zz), y: 0, z: zz, h: this.r(0.7, 1.15), flat: true, flip: this.r() < 0.5, tint: 'plain' });
+    }
     return this;
   }
 
@@ -151,13 +162,16 @@ export const PLACES: Record<LocationId, PlaceLook> = {
       k.rushes(['reed1', 'reed2', 'cattail1'], -0.52, -10.5, k.n(5), 1.5, 0.09).rushes(['cattail1', 'cattail2', 'reed2'], 0.4, -10.4, k.n(6), 1.5, 0.1).rushes(['reed1', 'cattail2'], 0.95, -9.8, k.n(5), 1.8, 0.07);
       if (k.season !== 'zima') k.put({ s: 'iris', x: k.x(0.24, -10.2), y: -0.35, z: -10.2, h: 1.55, sway: 0.1, bare: true });
       k.pads(wide ? 0.42 : 0.35, -6.4, k.n(9), k.n(3)).pads(-0.12, -8.4, k.n(6), k.n(2), 0.2);
+      if (k.season === 'zima') {
+        k.on(3, 'snowman', wide ? 0.22 : 0.14, 1.75).on(3, 'sled', wide ? 0.31 : 0.36, 0.62);
+        k.ice(0.5, -8.6, k.n(5), 0.4).ice(-0.2, -7.4, k.n(3), 0.24).ice(0.72, -5.4, k.n(3), 0.16);
+      }
       // near the glass, on the right bank
       k.rushes(['cattail1', 'reed1', 'cattail2'], wide ? 0.955 : 0.96, -1.6, wide ? 4 : 3, 1.75, 0.035);
       // under water
       k.weeds(['milfoil1', 'milfoil2'], 0.62, -4, k.n(6), 3.6).weeds(['pondweed1', 'pondweed2'], 0.36, -6.6, k.n(5), 3.8, 0.1).weeds(['ribbon1', 'ribbon2'], -0.36, -5, k.n(5), 2.6, 0.08).weeds(['elodea'], 0.08, -3.2, k.n(4), 1.4).weeds(['milfoil1', 'pondweed1'], -0.78, -7.4, k.n(5), 3.4, 0.12).weeds(['ribbon2', 'elodea'], 0.78, -1.3, k.n(4), 1.6, 0.07);
       k.deep('log', 0.02, -5.4, 1.15, { lean: 0.03 }).deep('mussel', 0.26, -1.4, 0.3).deep('mussel', -0.3, -2.2, 0.26, { lean: 0.3 });
       k.rocks(['stone1', 'stone2', 'stone4'], -0.95, 0.75, -8.5, -1, k.n(10), 0.4, 0.8).rocks(['pebbles'], -0.9, 0.7, -5, -0.6, k.n(5), 0.32, 0.42);
-      k.deep('crayfish', wide ? 0.5 : 0.42, -0.9, 0.42, { flip: false });
     },
   },
   reka: {
@@ -186,6 +200,7 @@ export const PLACES: Record<LocationId, PlaceLook> = {
       k.tree(2, 'oak', wide ? -0.62 : -0.8, 4).tree(3, 'bush', wide ? 0.3 : 0.24, 1.3).tree(3, 'bush', wide ? 0.72 : 0.95, 1.4).tree(3, 'willow', wide ? -0.93 : -0.96, 4.4);
       for (const i of range(k.n(11))) k.on(3, i % 2 ? 'grass1' : 'grass2', -1 + i * 0.19 + k.r(-0.05, 0.05), k.r(0.45, 0.7), { tint: 'leaf', sway: 0.08 });
       k.rushes(['reed1', 'reed2'], 0.12, -10.3, k.n(6), 1.5, 0.1).rushes(['reed2', 'cattail2'], 0.93, -9.6, k.n(5), 1.7, 0.07);
+      if (k.season === 'zima') k.on(3, 'snowman', wide ? 0.76 : 0.9, 1.5).ice(0.6, -9, k.n(4), 0.35).ice(0.3, -6.6, k.n(2), 0.2);
       k.weeds(['ribbon1', 'ribbon2'], 0.5, -4.4, k.n(8), 2.7, 0.14).weeds(['ribbon1', 'milfoil2'], -0.06, -7, k.n(6), 2.6, 0.16).weeds(['ribbon2'], 0.88, -1.6, k.n(3), 1.9, 0.06);
       k.deep('snag', wide ? 0.24 : 0.3, -3.4, 1.9, { flip: true }).deep('stump', wide ? 0.72 : 0.8, -6.2, 1.8);
       k.rocks(['stone1', 'stone2', 'stone4', 'stone3'], -0.6, 1, -8.6, -1.2, k.n(11), 0.45, 1).rocks(['pebbles'], -0.5, 0.95, -5, -0.5, k.n(8), 0.34, 0.44);
@@ -221,8 +236,9 @@ export const PLACES: Record<LocationId, PlaceLook> = {
       // stones stick out of the water
       for (const [u, z, h, s] of [[-0.2, -9.6, 1.5, 'stone3'], [0.08, -10, 1.2, 'stone1'], [0.3, -9.2, 1.7, 'stone3'], [0.52, -10, 1.3, 'stone2'], [-0.42, -10.1, 1.2, 'stone1'], [0.82, -8.4, 1.8, 'stone3']] as const) k.put({ s, x: k.x(u, z), y: -h * 0.45, z, h, flip: k.r() < 0.5 });
       k.rocks(['stone3', 'stone1', 'stone2'], -0.55, 0.8, -8.4, -1.6, k.n(12), 0.7, 1.7).rocks(['stone4', 'stone2'], -0.6, 0.75, -4, -0.8, k.n(8), 0.35, 0.7).rocks(['pebbles'], -0.6, 0.7, -5, -0.5, k.n(9), 0.34, 0.46);
+      if (k.season === 'zima') k.on(3, 'sled', wide ? 0.44 : 0.6, 0.6);
       k.weeds(['ribbon2'], 0.16, -5.2, k.n(4), 1.5, 0.1).weeds(['elodea'], -0.3, -6, k.n(3), 1.2, 0.08);
-      k.deep('log', wide ? 0.4 : 0.36, -4.6, 1.2, { lean: 0.1 }).deep('crayfish', wide ? 0.12 : 0.16, -0.9, 0.44, { flip: false });
+      k.deep('log', wide ? 0.4 : 0.36, -4.6, 1.2, { lean: 0.1 });
       k.put({ s: 'fern', x: k.x(0.93, -1.4), y: 0.42, z: -1.4, h: 0.95, tint: 'leaf', sway: 0.06 });
     },
   },
@@ -250,6 +266,7 @@ export const PLACES: Record<LocationId, PlaceLook> = {
       k.on(3, 'pine', wide ? -0.94 : -0.95, 4.6).on(3, 'pine', wide ? -0.8 : -0.72, 3.9).on(3, 'spruce', wide ? -0.66 : -0.5, 3.6);
       k.on(2, 'cottage', wide ? -0.36 : -0.2, 1.8);
       for (const [u, h, s] of [[-0.55, 1, 'stone3'], [-0.3, 0.8, 'stone1'], [-0.12, 0.7, 'stone2'], [0.98, 1.2, 'stone3']] as const) k.put({ s, x: k.x(u, -10.6), y: -h * 0.35, z: -10.6, h });
+      k.ice(0.1, -9, k.n(4), 0.6).ice(0.6, -6.4, k.n(3), 0.3);
       // the drowned village
       const b = (s: string, u: number, z: number, h: number, o: Partial<Put> = {}) => {
         const x = k.x(u, z);

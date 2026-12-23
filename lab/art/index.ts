@@ -6,6 +6,7 @@ import * as H from './houses';
 import * as W from './plants';
 import * as X from './things';
 import * as T from './trees';
+import * as Z from './winter';
 
 /** name → picture; painted one by one so the page can show progress */
 export const LIST: Record<string, () => Record<string, Art>> = {
@@ -75,5 +76,7 @@ export const LIST: Record<string, () => Record<string, Art>> = {
   scale: () => ({ scale: X.scale(241) }),
   pier: () => ({ deck: X.deck(242), post: X.post(248) }),
   boat: () => ({ boat: X.boat(243) }),
+  bare: () => Object.fromEntries((['oak', 'willow', 'birch', 'poplar', 'bush', 'orchard'] as const).map((k, i) => [`${k}.bare`, T.bare(k, 251 + i)])),
+  winter: () => ({ snowman: Z.snowman(261), xmas: Z.xmas(262), sled: Z.sled(263), ice1: Z.ice(264), ice2: Z.ice(265, 240, 74) }),
   bucket: () => ({ bucket: X.bucket(244), lantern1: X.lantern(245, false), lantern2: X.lantern(245, true), stool: X.stool(246), box: X.box(247) }),
 };
