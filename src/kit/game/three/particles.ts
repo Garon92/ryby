@@ -79,9 +79,10 @@ export class Solids {
   private live: Live[] = [];
   private glow: THREE.InstancedBufferAttribute;
 
-  constructor(geometry: THREE.BufferGeometry, private max: number, o: { cast?: boolean; rough?: number; metal?: number } = {}) {
-    const m = new THREE.MeshStandardMaterial({ roughness: o.rough ?? 0.95, metalness: o.metal ?? 0 });
-    m.onBeforeCompile = (s) => {
+  /** `material` = the game's own look; it gets the colour of each bit as an instance colour and `iGlow` as an attribute */
+  constructor(geometry: THREE.BufferGeometry, private max: number, o: { cast?: boolean; rough?: number; metal?: number; material?: THREE.Material } = {}) {
+    const m = o.material ?? new THREE.MeshStandardMaterial({ roughness: o.rough ?? 0.95, metalness: o.metal ?? 0 });
+    if (!o.material) m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iGlow;\nvarying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = iGlow;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace(
           '#include <emissivemap_fragment>',

@@ -29,6 +29,8 @@ export interface Range {
   from?: number;
   to?: number;
   step?: number;
+  /** how many strengths of a stroke get their own recording; one is enough for a player in the background and saves memory */
+  layers?: readonly number[];
 }
 
 const rootsOf = (from: number, to: number, step: number): number[] => {
@@ -47,7 +49,7 @@ function def(
     kind: 'pitched',
     id: r?.id ?? id,
     roots: rootsOf(r?.from ?? d.from, r?.to ?? d.to, r?.step ?? d.step ?? 3),
-    layers: d.layers ?? [0.8],
+    layers: r?.layers ?? d.layers ?? [0.8],
     release: d.release,
     ring: d.ring ?? false,
     render,

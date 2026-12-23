@@ -22,6 +22,8 @@ export interface StageOptions {
   shadows?: boolean;
   exposure?: number;
   alpha?: boolean;
+  /** smooth edges of what is drawn straight to the page; off for games that print through a target of their own */
+  antialias?: boolean;
   /** longest step handed to `frame`, seconds */
   maxDt?: number;
 }
@@ -48,7 +50,7 @@ export class Stage {
   private lost = false;
 
   constructor(private o: StageOptions) {
-    const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: o.alpha ?? false, powerPreference: 'high-performance', stencil: false });
+    const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: o.antialias ?? true, alpha: o.alpha ?? false, powerPreference: 'high-performance', stencil: false });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = o.exposure ?? 1;
