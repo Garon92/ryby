@@ -103,5 +103,7 @@ export function skyLight(renderer: THREE.WebGLRenderer, c: SkyColors): THREE.Tex
   gen.dispose();
   sky.mesh.geometry.dispose();
   sky.mesh.material.dispose();
+  // the picture lives in a render target: throwing away the texture alone would leave it on the card
+  target.texture.addEventListener('dispose', () => target.dispose());
   return target.texture;
 }
