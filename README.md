@@ -69,5 +69,4 @@ Nasazení: GitHub Actions při pushi do `main` spustí kontrolu typů, testy a b
 
 ---
 
-Kresby ryb pocházejí z databáze českých ryb a slouží jen ke vzdělávání a zábavě. Údaje o rybách vycházejí z českých
-rybářských atlasů a jsou zjednodušené pro děti.
+Údaje o rybách vycházejí z českých rybářských atlasů a jsou zjednodušené pro děti.
