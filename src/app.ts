@@ -16,6 +16,7 @@ import { recordActivity } from './kit/activity';
 import { GameUi } from './kit/game/ui';
 import { Stage } from './kit/game/three/stage';
 import { getPlayerName, prefersReducedMotion, subscribeSettings } from './kit/settings';
+import { renewWhen } from './kit/game/renew';
 import { Outing, type Kind } from './outing';
 import { loadSheets } from './scene/atlas';
 import { seasonOf, type Season, type Weather } from './scene/mood';
@@ -130,6 +131,7 @@ export class App {
   }
 
   async boot(): Promise<void> {
+    renewWhen(() => this.ui.current === 'title' && !this.ui.covered);
     this.veil.cover(null);
     this.motion();
     await loadSheets(this.season === 'zima');
