@@ -78,6 +78,8 @@ export class Outing {
     }
     if (kind === 'duo' && !ui.root.hasAttribute('data-touch')) hud.hint('Vlevo <kbd>A</kbd><kbd>D</kbd><kbd>W</kbd><kbd>S</kbd> a <kbd>mezerník</kbd>, vpravo šipky a <kbd>Enter</kbd>.', 9);
     else if (kind === 'duo') hud.hint('Každý chytá na své půlce obrazovky.', 6);
+    // somebody who came straight to the race and has never cast a line
+    else if (kind === 'zavod' && !save.data.seen.includes('lekce')) hud.hint(lessonLine(game.rigs[0]!, this.hands), 9);
   }
 
   private get world() {

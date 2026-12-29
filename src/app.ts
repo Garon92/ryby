@@ -7,7 +7,7 @@ import { Save } from './core/storage';
 import type { Deed } from './data/missions';
 import { SPECIES, SPECIES_BY_ID, type LocationId, type Species } from './data/species';
 import { baitOf, PEOPLE, rodOf, type FloatId } from './data/tackle';
-import { clockOf, waterOf, type Hour } from './data/waters';
+import { clockOf, WATERS, waterOf, type Hour } from './data/waters';
 import { Fishing } from './game/fishing';
 import { count, dayKey, fishOfDay, isChristmas, known, report, TOTAL, weatherAt } from './game/progress';
 import type { RaceId } from './game/races';
@@ -136,10 +136,12 @@ export class App {
     this.motion();
     await loadSheets(this.season === 'zima');
     paintTexture();
-    await this.put({ place: this.save.data.last.place }, 'title');
+    const at = this.straight();
+    await this.put(at ? this.planOf(at) : { place: this.save.data.last.place }, at ? 'wait' : 'title');
     this.stage.start();
     recordActivity('ryby', this.activity());
-    if (!this.hash()) this.ui.go('title');
+    if (at) await this.play(at);
+    else if (!this.hash()) this.ui.go('title');
     document.querySelector('.boot')?.classList.add('is-gone');
     await this.veil.open(prefersReducedMotion(), 0.5, 0.42, 1300);
     document.querySelector('.boot')?.remove();
@@ -404,10 +406,35 @@ export class App {
     this.world.calm = prefersReducedMotion();
   }
 
+  private get asked(): string {
+    return decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  }
+
+  /** garon.cz/ryby/#rybnik (or another open water) starts fishing at once, #dva a duel, #zavod a race. */
+  private straight(): Kind | null {
+    const id = this.asked;
+    const { diary } = this.save.data;
+    if (id === 'zavod') {
+      this.races.show();
+      return 'zavod';
+    }
+    const water = WATERS.find((w) => w.id === id && w.needs <= count(diary));
+    if (id !== 'dva' && !water) return null;
+    this.where.show();
+    if (water) this.where.place = water.id;
+    this.where.hour = 'den';
+    return water ? 'volno' : 'duo';
+  }
+
   /** garon.cz/ryby/#denik, #zavody, #akvarium, #vybava, #kapr_obecny */
   private hash(): boolean {
-    const id = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    const id = this.asked;
     if (!id) return false;
+    const at = this.straight();
+    if (at) {
+      void this.play(at);
+      return true;
+    }
     if (['denik', 'zavody', 'akvarium', 'vybava', 'kam'].includes(id)) {
       this.ui.go('title');
       this.ui.go(id);
@@ -535,10 +562,15 @@ export class App {
     });
   }
 
+  private planOf(kind: Kind): Plan {
+    const { races, where } = this;
+    return kind === 'zavod' ? { place: races.race.place, hour: 'den' } : { place: where.place, hour: where.hour, two: kind === 'duo' };
+  }
+
   async play(kind: Kind): Promise<void> {
     const { save, ui } = this;
     this.race = kind === 'zavod' ? { ...this.races.race } : null;
-    const p: Plan = this.race ? { place: this.race.place, hour: 'den' } : { place: this.where.place, hour: this.where.hour, two: kind === 'duo' };
+    const p = this.planOf(kind);
     this.trying = null;
     // the water already waits behind the panel
     const same = this.role === 'wait' && JSON.stringify(p) === JSON.stringify(this.plan);
